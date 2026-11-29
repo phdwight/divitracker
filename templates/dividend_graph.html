@@ -44,9 +44,12 @@
         function updateGraphFilters() {
             const year = document.getElementById('year-filter').value;
             const investmentId = document.getElementById('investment-filter').value;
-            let url = '{{ url_for("main.dividend_graph") }}?';
-            if (year) url += 'year=' + year + '&';
-            if (investmentId) url += 'investment_id=' + investmentId;
+            const params = new URLSearchParams();
+            if (year) params.set('year', year);
+            if (investmentId) params.set('investment_id', investmentId);
+            const query = params.toString();
+            const baseUrl = '{{ url_for("main.dividend_graph") }}';
+            const url = query ? baseUrl + '?' + query : baseUrl;
             if (window.navigateWithSkeleton) {
                 window.navigateWithSkeleton(url);
             } else {

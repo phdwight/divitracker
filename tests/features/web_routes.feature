@@ -358,16 +358,25 @@ Feature: Web Routes
         And the response header "Cross-Origin-Opener-Policy" should contain "same-origin-allow-popups"
         And the response header "Cross-Origin-Resource-Policy" should contain "same-origin"
         And the response header "Permissions-Policy" should contain "camera=()"
+        And the response header "Permissions-Policy" should contain "accelerometer=()"
 
     Scenario: Document metadata and navigation include skip link and semantic landmarks
         When I visit "/"
         Then I should see status code 200
+        And the page should contain raw markup 'viewport-fit=cover'
         And the page should contain raw markup 'name="referrer" content="strict-origin-when-cross-origin"'
         And the page should contain raw markup 'name="text-scale" content="scale"'
+        And the page should contain raw markup '<link rel="expect" href="#main-content" blocking="render">'
         And the page should contain raw markup 'href="#main-content"'
         And the page should contain raw markup '<main id="main-content" tabindex="-1"'
         And the page should contain raw markup 'aria-label="Primary"'
         And the page should contain raw markup 'aria-current="page"'
+
+    Scenario: Yield breakdown print button avoids inline onclick handler
+        When I visit "/reports/yield-breakdown"
+        Then I should see status code 200
+        And the page should contain raw markup 'type="button" data-action="print"'
+        And the page should not contain raw markup 'onclick="window.print()"'
 
     Scenario: Dashboard uses search landmark and sortable table semantics
         Given an investment "Alpha Corp" with ticker "ALPH" exists
@@ -394,8 +403,9 @@ Feature: Web Routes
         And the page should contain raw markup '<section id="sec-currency" tabindex="-1"'
         And the page should contain raw markup '<fieldset class="layout-segmented">'
 
-    Scenario: 404 error page avoids javascript URL for navigation
+    Scenario: 404 error page avoids javascript URL and inline onclick handler for navigation
         When I visit "/does-not-exist"
         Then I should see status code 404
         And the page should not contain raw markup 'javascript:history.back()'
-        And the page should contain raw markup 'onclick="history.back()"'
+        And the page should not contain raw markup 'onclick="history.back()"'
+        And the page should contain raw markup 'data-action="history-back"'
