@@ -32,17 +32,19 @@
                        name="amount" 
                        step="0.01" 
                        min="0.01"
+                       inputmode="decimal"
                        placeholder="0.00"
                        required
+                       aria-describedby="amount-help"
                        data-error="amount-error">
                 <span id="amount-error" class="field-error">Enter a dividend amount greater than 0.</span>
-                <small class="form-help">Enter the dividend amount you received</small>
+                <small id="amount-help" class="form-help">Enter the dividend amount you received</small>
             </div>
 
-            <div class="form-group">
-                <label>Dividend Period *</label>
+            <fieldset class="form-group form-fieldset">
+                <legend>Dividend Period <span aria-hidden="true">*</span></legend>
                 <div class="period-inputs">
-                    <select id="period_month" name="period_month" required data-error="period_month-error">
+                    <select id="period_month" name="period_month" required aria-label="Dividend month" aria-describedby="period-help" data-error="period_month-error">
                         <option value="">-- Month --</option>
                         <option value="1">January</option>
                         <option value="2">February</option>
@@ -57,7 +59,7 @@
                         <option value="11">November</option>
                         <option value="12">December</option>
                     </select>
-                    <select id="period_year" name="period_year" required data-error="period_year-error">
+                    <select id="period_year" name="period_year" required aria-label="Dividend year" aria-describedby="period-help" data-error="period_year-error">
                         <option value="">-- Year --</option>
                         {% for year in range(2020, 2031) %}
                         <option value="{{ year }}" {% if year == current_year %}selected{% endif %}>{{ year }}</option>
@@ -66,8 +68,8 @@
                 </div>
                 <span id="period_month-error" class="field-error">Choose the payout month.</span>
                 <span id="period_year-error" class="field-error">Choose the payout year.</span>
-                <small class="form-help">Select the month and year this dividend is for</small>
-            </div>
+                <small id="period-help" class="form-help">Select the month and year this dividend is for</small>
+            </fieldset>
 
             {% set preselected_inv = (investments | selectattr("id", "equalto", selected_investment_id | int) | first) if selected_investment_id else None %}
             <div class="form-group">
@@ -77,16 +79,18 @@
                        name="investment_amount_at_time" 
                        step="0.01" 
                        min="0.01"
+                       inputmode="decimal"
                        value="{{ '%.2f'|format(preselected_inv.total_invested) if preselected_inv else '' }}"
                        placeholder="0.00"
                        required
+                       aria-describedby="investment_amount_at_time-help"
                        data-error="investment_amount_at_time-error">
                 <span id="investment_amount_at_time-error" class="field-error">Enter an investment balance greater than 0.</span>
-                <small class="form-help">Defaults to the investment's currently invested amount (must be greater than zero)</small>
+                <small id="investment_amount_at_time-help" class="form-help">Defaults to the investment's currently invested amount (must be greater than zero)</small>
             </div>
 
-            <div class="form-group">
-                <label>Dividend Frequency *</label>
+            <fieldset class="form-group form-fieldset">
+                <legend>Dividend Frequency <span aria-hidden="true">*</span></legend>
                 <div class="radio-group">
                     <label class="radio-option">
                         <input type="radio" name="frequency" value="monthly" required>
@@ -117,7 +121,7 @@
                         </span>
                     </label>
                 </div>
-            </div>
+            </fieldset>
 
             <div class="form-group">
                 <label for="notes">Notes (Optional)</label>
@@ -125,7 +129,7 @@
             </div>
 
             <div id="yield-preview" class="yield-preview hidden">
-                <h4>Yield Preview</h4>
+                <h2>Yield Preview</h2>
                 <p>Annualized Dividend: <span id="annual-amount">{{ currency_symbol }}0.00</span></p>
                 <p>Estimated Yield: <span id="estimated-yield">0.00%</span></p>
             </div>
@@ -138,7 +142,7 @@
         {% else %}
         <div class="empty-state">
             <div class="empty-icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                <svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
             </div>
             <h3>No investments found</h3>
             <p>You need to add an investment before recording dividends.</p>

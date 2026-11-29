@@ -4,7 +4,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import Flask, render_template
+from flask import Flask, Response, render_template
 from sqlalchemy import inspect, text
 from werkzeug.exceptions import HTTPException
 
@@ -87,6 +87,9 @@ def create_app(config_name: str = "development") -> Flask:
 
     # Register error handlers
     _register_error_handlers(app)
+
+    # Register default response security headers
+    _register_security_headers(app)
 
     # Create database tables
     with app.app_context():
@@ -188,3 +191,24 @@ def _configure_logging(app: Flask) -> None:
         datefmt="%Y-%m-%d %H:%M:%S",
     )
     app.logger.setLevel(log_level)
+
+
+def _register_security_headers(app: Flask) -> None:
+    """Register low-risk default HTTP security headers on every response."""
+
+    @app.after_request
+    def _set_security_headers(response: Response) -> Response:
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "frame-ancestors 'none'; object-src 'none'; base-uri 'none'",
+        )
+        response.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
+        response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
+        response.headers.setdefault(
+            "Permissions-Policy",
+            "camera=(), geolocation=(), microphone=()",
+        )
+        return response

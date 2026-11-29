@@ -24,7 +24,7 @@
 </div>
 {% endif %}
 <a href="{{ url_for('dividends.add_dividend', investment_id=investment.id) }}" class="btn btn-success btn-sm">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     Add Dividend
 </a>
 <a href="{{ url_for('investments.edit_investment', investment_id=investment.id) }}" class="btn btn-secondary btn-sm">Edit</a>
@@ -63,7 +63,7 @@
     <div class="detail-stats">
         <div class="stat-card">
             <div class="stat-content">
-                <h3>Currently Invested</h3>
+                <h2>Currently Invested</h2>
                 <p class="stat-value maskable">{{ format_currency(investment.total_invested) }}</p>
                 <p class="paper-gain-loss maskable {% if investment.paper_gain_loss > 0 %}paper-gain{% elif investment.paper_gain_loss < 0 %}paper-loss{% else %}paper-neutral{% endif %}">
                     {% if investment.paper_gain_loss > 0 %}
@@ -78,25 +78,25 @@
         </div>
         <div class="stat-card">
             <div class="stat-content">
-                <h3>Current Value</h3>
+                <h2>Current Value</h2>
                 <p class="stat-value maskable">{{ format_currency(investment.effective_current_value) }}</p>
             </div>
         </div>
         <div class="stat-card">
             <div class="stat-content">
-                <h3>Dividends ({{ selected_year }})</h3>
+                <h2>Dividends ({{ selected_year }})</h2>
                 <p class="stat-value">{{ format_currency(investment.calculate_annual_dividends(selected_year)) }}</p>
             </div>
         </div>
         <div class="stat-card highlight">
             <div class="stat-content">
-                <h3>Yield ({{ selected_year }})</h3>
+                <h2>Yield ({{ selected_year }})</h2>
                 <p class="stat-value">{{ "%.2f"|format(investment.calculate_dividend_yield(selected_year)) }}%</p>
             </div>
         </div>
         <div class="stat-card">
             <div class="stat-content">
-                <h3>Total Received (All Time)</h3>
+                <h2>Total Received (All Time)</h2>
                 <p class="stat-value">{{ format_currency(investment.get_total_dividends_received()) }}</p>
             </div>
         </div>
@@ -106,23 +106,24 @@
         <div class="section-header">
             <h2>Dividend History</h2>
             <a href="{{ url_for('dividends.add_dividend', investment_id=investment.id) }}" class="btn btn-primary btn-sm">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                 Add
             </a>
         </div>
 
         {% if dividends %}
-        <div class="table-container" tabindex="0" role="region" aria-label="Dividend history">
+        <div class="table-container" tabindex="0" role="region" aria-labelledby="dividend-history-caption">
             <table class="data-table">
+                <caption id="dividend-history-caption" class="visually-hidden">Dividend history for {{ investment.name }}</caption>
                 <thead>
                     <tr>
-                        <th>Period</th>
-                        <th>Amount</th>
-                        <th>Frequency</th>
-                        <th>Investment at Time</th>
-                        <th>Yield at Time</th>
-                        <th>Notes</th>
-                        <th>Actions</th>
+                        <th scope="col">Period</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Frequency</th>
+                        <th scope="col">Investment at Time</th>
+                        <th scope="col">Yield at Time</th>
+                        <th scope="col">Notes</th>
+                        <th scope="col">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -139,12 +140,12 @@
                         <td data-label="Yield at Time">{{ "%.2f"|format(dividend.yield_at_time) ~ '%' if dividend.yield_at_time else '-' }}</td>
                         <td data-label="Notes">{{ dividend.notes or '-' }}</td>
                         <td class="actions-cell" data-label="Actions">
-                            <a href="{{ url_for('dividends.edit_dividend', dividend_id=dividend.id) }}" class="icon-btn" title="Edit">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                            <a href="{{ url_for('dividends.edit_dividend', dividend_id=dividend.id) }}" class="icon-btn" title="Edit" aria-label="Edit {{ dividend.period_label or 'dividend' }} dividend">
+                                <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                             </a>
                             <form method="post" action="{{ url_for('dividends.delete_dividend', dividend_id=dividend.id) }}" class="inline-form" data-confirm="Delete this dividend record?" data-confirm-title="Delete dividend" data-confirm-label="Delete" data-confirm-variant="danger">
-                                <button type="submit" class="icon-btn icon-btn-danger" title="Delete">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                <button type="submit" class="icon-btn icon-btn-danger" title="Delete" aria-label="Delete {{ dividend.period_label or 'dividend' }} dividend">
+                                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                                 </button>
                             </form>
                         </td>
@@ -155,33 +156,33 @@
         </div>
         
         {% if total_pages > 1 or total_items > 5 %}
-        <div class="pagination">
+        <nav class="pagination" aria-label="Pagination">
             <span class="pagination-info">Showing {{ ((page - 1) * items_per_page) + 1 }}-{{ [page * items_per_page, total_items] | min }} of {{ total_items }}</span>
             
             {% if page > 1 %}
-            <a href="#" onclick="goToPage(1); return false;" class="pagination-btn" title="First page">«</a>
-            <a href="#" onclick="goToPage({{ page - 1 }}); return false;" class="pagination-btn" title="Previous page">‹</a>
+            <a href="#" onclick="goToPage(1); return false;" class="pagination-btn" title="First page" aria-label="First page">«</a>
+            <a href="#" onclick="goToPage({{ page - 1 }}); return false;" class="pagination-btn" title="Previous page" aria-label="Previous page">‹</a>
             {% else %}
-            <span class="pagination-btn disabled">«</span>
-            <span class="pagination-btn disabled">‹</span>
+            <span class="pagination-btn disabled" aria-hidden="true">«</span>
+            <span class="pagination-btn disabled" aria-hidden="true">‹</span>
             {% endif %}
             
             {% for p in range(1, total_pages + 1) %}
                 {% if p == page %}
-                <span class="pagination-btn active">{{ p }}</span>
+                <span class="pagination-btn active" aria-current="page">{{ p }}</span>
                 {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
-                <a href="#" onclick="goToPage({{ p }}); return false;" class="pagination-btn">{{ p }}</a>
+                <a href="#" onclick="goToPage({{ p }}); return false;" class="pagination-btn" aria-label="Page {{ p }}">{{ p }}</a>
                 {% elif p == page - 3 or p == page + 3 %}
-                <span class="pagination-ellipsis">...</span>
+                <span class="pagination-ellipsis" aria-hidden="true">...</span>
                 {% endif %}
             {% endfor %}
             
             {% if page < total_pages %}
-            <a href="#" onclick="goToPage({{ page + 1 }}); return false;" class="pagination-btn" title="Next page">›</a>
-            <a href="#" onclick="goToPage({{ total_pages }}); return false;" class="pagination-btn" title="Last page">»</a>
+            <a href="#" onclick="goToPage({{ page + 1 }}); return false;" class="pagination-btn" title="Next page" aria-label="Next page">›</a>
+            <a href="#" onclick="goToPage({{ total_pages }}); return false;" class="pagination-btn" title="Last page" aria-label="Last page">»</a>
             {% else %}
-            <span class="pagination-btn disabled">›</span>
-            <span class="pagination-btn disabled">»</span>
+            <span class="pagination-btn disabled" aria-hidden="true">›</span>
+            <span class="pagination-btn disabled" aria-hidden="true">»</span>
             {% endif %}
             
             <div class="items-per-page">
@@ -195,12 +196,12 @@
                     <option value="50" {% if items_per_page == 50 %}selected{% endif %}>50</option>
                 </select>
             </div>
-        </div>
+        </nav>
         {% endif %}
         {% else %}
         <div class="empty-state">
             <div class="empty-icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                <svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
             </div>
             <h3>No dividends recorded</h3>
             <p>Start tracking dividends for this investment.</p>

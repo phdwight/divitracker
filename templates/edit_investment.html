@@ -30,7 +30,9 @@
                        name="ticker" 
                        value="{{ investment.ticker or '' }}"
                        placeholder="e.g., AAPL, VOO"
-                       maxlength="20">
+                       maxlength="20"
+                       autocorrect="off"
+                       spellcheck="false">
             </div>
 
             <div class="form-group">
@@ -41,6 +43,7 @@
                        value="{{ investment.total_invested }}"
                        step="0.01" 
                        min="0"
+                       inputmode="decimal"
                        required
                        data-error="amount-error">
                 <span id="amount-error" class="field-error">Enter a non-negative total amount.</span>
@@ -54,8 +57,10 @@
                        value="{{ investment.current_value if investment.current_value is not none else '' }}"
                        step="0.01" 
                        min="0"
-                       placeholder="0.00">
-                <small class="form-help">Current market value to calculate paper gain or loss</small>
+                       inputmode="decimal"
+                       placeholder="0.00"
+                       aria-describedby="current_value-help">
+                <small id="current_value-help" class="form-help">Current market value to calculate paper gain or loss</small>
             </div>
 
             <div class="form-actions">

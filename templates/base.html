@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="text-scale" content="scale">
     <meta name="description" content="DiviTracker - Track and manage your dividend income from investments">
     <meta name="keywords" content="dividends, investments, portfolio, tracker, income">
     <meta name="theme-color" content="#09251C">
@@ -10,8 +12,8 @@
     <title>{% block title %}DiviTracker{% endblock title %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=forest6">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=forest7">
     <script type="speculationrules">
     {
       "tag": "divitracker-nav-prefetch",
@@ -33,56 +35,60 @@
     </script>
 </head>
 <body class="sidebar-{{ sidebar_position | default('left') }}" data-sidebar-position="{{ sidebar_position | default('left') }}">
+    <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
     {% set ep = request.endpoint or '' %}
     <div class="app-shell">
-        <nav class="navbar sidebar" aria-label="Primary navigation">
+        <nav class="navbar sidebar" aria-label="Primary">
             <a href="{{ url_for('main.index') }}" class="sidebar-logo" title="DiviTracker">
                 <span class="logo-mark">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8EADC" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M21 12a1 1 0 0 0-1-1h-4a2 2 0 0 0 0 4h4a1 1 0 0 0 1-1v-2Z"/></svg>
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F8EADC" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="M21 12a1 1 0 0 0-1-1h-4a2 2 0 0 0 0 4h4a1 1 0 0 0 1-1v-2Z"/></svg>
                 </span>
                 <span class="logo-text">DiviTracker</span>
             </a>
 
             <div class="nav-links">
-                <a href="{{ url_for('main.index') }}" class="nav-item {{ 'active' if ep in ('main.index', 'main.yield_breakdown') or ep.startswith('investments.view') }}" data-nav-key="dashboard">
-                    <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                {% set is_dashboard_nav = ep in ('main.index', 'main.yield_breakdown') or ep.startswith('investments.view') %}
+                <a href="{{ url_for('main.index') }}" class="nav-item {{ 'active' if is_dashboard_nav }}" {% if is_dashboard_nav %}aria-current="page"{% endif %} data-nav-key="dashboard">
+                    <svg aria-hidden="true" class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
                     <span class="nav-label">Dashboard</span>
                 </a>
-                <a href="{{ url_for('main.dividend_graph') }}" class="nav-item {{ 'active' if ep == 'main.dividend_graph' }}" data-nav-key="dividend-graph">
-                    <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                {% set is_graph_nav = ep == 'main.dividend_graph' %}
+                <a href="{{ url_for('main.dividend_graph') }}" class="nav-item {{ 'active' if is_graph_nav }}" {% if is_graph_nav %}aria-current="page"{% endif %} data-nav-key="dividend-graph">
+                    <svg aria-hidden="true" class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
                     <span class="nav-label">Graph</span>
                 </a>
 
                 <div class="popover-host new-menu">
                     <button type="button" class="nav-new {{ 'active' if ep in ('investments.add_investment', 'dividends.add_dividend') }}" id="new-menu-trigger" commandfor="new-menu-popover" command="toggle-popover" aria-expanded="false" aria-label="Create new" data-nav-key="new">
                         <span class="nav-new-icon">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                         </span>
                         <span class="nav-label">New</span>
                     </button>
                     <div id="new-menu-popover" popover="auto" class="popover-panel new-menu-panel">
                         <div class="popover-label">Create</div>
                         <a href="{{ url_for('investments.add_investment') }}" class="menu-item">
-                            <span class="menu-item-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span>
+                            <span class="menu-item-icon"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span>
                             <span>Add investment<small>New holding or top-up</small></span>
                         </a>
                         <a href="{{ url_for('dividends.add_dividend') }}" class="menu-item">
-                            <span class="menu-item-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+                            <span class="menu-item-icon"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></span>
                             <span>Add dividend<small>Record a payout</small></span>
                         </a>
                     </div>
                 </div>
 
-                <a href="{{ url_for('admin.admin_index') }}" class="nav-item {{ 'active' if ep.startswith('admin.') }}" data-nav-key="settings">
-                    <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+                {% set is_settings_nav = ep.startswith('admin.') %}
+                <a href="{{ url_for('admin.admin_index') }}" class="nav-item {{ 'active' if is_settings_nav }}" {% if is_settings_nav %}aria-current="page"{% endif %} data-nav-key="settings">
+                    <svg aria-hidden="true" class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
                     <span class="nav-label">Settings</span>
                 </a>
             </div>
 
             <div class="sidebar-footer">
                 <button type="button" id="sidebar-position-toggle" class="sidebar-pos-btn" onclick="toggleSidebarPosition()" title="Move sidebar to the right side" aria-label="Move sidebar to the right side">
-                    <svg class="icon-pos-right" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/><polyline points="9 9 12 12 9 15"/></svg>
-                    <svg class="icon-pos-left hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="15 15 12 12 15 9"/></svg>
+                    <svg aria-hidden="true" class="icon-pos-right" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/><polyline points="9 9 12 12 9 15"/></svg>
+                    <svg aria-hidden="true" class="icon-pos-left hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><polyline points="15 15 12 12 15 9"/></svg>
                 </button>
             </div>
         </nav>
@@ -109,10 +115,10 @@
                             {# Consolidated visibility controls: privacy + page-specific hide filters #}
                             <div class="popover-host view-menu no-print" id="view-menu">
                                 <button type="button" class="view-menu-btn" id="view-menu-trigger" commandfor="view-menu-popover" command="toggle-popover" aria-expanded="false" aria-label="View and hide options">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                                     <span class="view-menu-label">View</span>
                                     <span class="view-badge hidden" id="view-badge" title="Active hide options">0</span>
-                                    <svg class="view-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                    <svg aria-hidden="true" class="view-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                                 </button>
                                 <div id="view-menu-popover" popover="auto" class="popover-panel view-menu-panel">
                                     <div class="popover-section">
@@ -134,7 +140,7 @@
                 </header>
             </div>
 
-            <main class="container">
+            <main id="main-content" tabindex="-1" class="container">
                 <div class="page-content-live" id="page-content-live">
                     {% with messages = get_flashed_messages(with_categories=true) %}
                         {% if messages %}
@@ -152,7 +158,7 @@
                     {% block content %}{% endblock content %}
                 </div>
 
-                <div id="optimistic-skeleton-root" class="optimistic-skeleton-root" aria-live="polite" aria-hidden="true">
+                <div id="optimistic-skeleton-root" class="optimistic-skeleton-root" aria-hidden="true">
                     {# 1. Dashboard target skeleton #}
                     <div class="skeleton-page" data-skeleton-page="dashboard">
                         <div class="stats-grid">
@@ -570,10 +576,10 @@
 
     <script type="module">
         if (!('commandForElement' in HTMLButtonElement.prototype)) {
-            import('https://esm.run/invokers-polyfill').catch(function () {});
+            import('https://cdn.jsdelivr.net/npm/invokers-polyfill@1.0.5/invoker.min.js').catch(function () {});
         }
         if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
-            import('https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js').catch(function () {});
+            import('https://cdn.jsdelivr.net/npm/@oddbird/popover-polyfill@0.7.3/dist/popover.min.js').catch(function () {});
         }
     </script>
 
@@ -752,10 +758,10 @@
                 document.querySelectorAll('dialog[closedby="any"]').forEach(function (dialog) {
                     let pressedOutside = false;
                     dialog.addEventListener('pointerdown', function (e) {
-                        pressedOutside = e.target === dialog && isOutsideDialog(e, dialog);
+                        pressedOutside = isOutsideDialog(e, dialog);
                     });
                     dialog.addEventListener('pointerup', function (e) {
-                        if (pressedOutside && e.target === dialog && isOutsideDialog(e, dialog)) {
+                        if (pressedOutside && isOutsideDialog(e, dialog)) {
                             window.closeTopLayer(dialog);
                         }
                         pressedOutside = false;
@@ -838,6 +844,7 @@
         // Accessible form validation ARIA sync (:user-invalid + single polite live region + legacy fallback)
         (function () {
             const supportsUserInvalid = window.CSS && CSS.supports && CSS.supports('selector(:user-invalid)');
+            const supportsHas = window.CSS && CSS.supports && CSS.supports('selector(:has(a))');
             const dirtyState = new WeakMap();
             const flagged = new WeakSet();
             const announced = new WeakSet();
@@ -882,6 +889,14 @@
                 }, 500);
             }
 
+            function syncParentFallback(el) {
+                if (supportsHas || !el || !el.closest) return;
+                const group = el.closest('.form-group');
+                if (!group) return;
+                const hasError = Boolean(group.querySelector(':is(:user-invalid, .user-invalid-fallback)'));
+                group.classList.toggle('has-error-fallback', hasError);
+            }
+
             function syncAria(el, announce) {
                 if (!el || !el.matches || !el.matches('input, select, textarea')) return;
                 const invalid = supportsUserInvalid
@@ -905,6 +920,7 @@
                         announcer.textContent = '';
                     }
                 }
+                syncParentFallback(el);
             }
 
             document.querySelectorAll('input, select, textarea').forEach(function (el) {
@@ -954,6 +970,11 @@
                         control.classList.remove('user-invalid-fallback', 'user-valid-fallback');
                         syncAria(control, false);
                     }
+                    if (!supportsHas && e.target && e.target.querySelectorAll) {
+                        e.target.querySelectorAll('.has-error-fallback').forEach(function (g) {
+                            g.classList.remove('has-error-fallback');
+                        });
+                    }
                 }, true);
             } else {
                 document.addEventListener('blur', function (e) { syncAria(e.target, true); }, true);
@@ -971,6 +992,11 @@
                     setTimeout(function () {
                         if (e.target && e.target.elements) {
                             Array.from(e.target.elements).forEach(function (el) { syncAria(el, false); });
+                        }
+                        if (!supportsHas && e.target && e.target.querySelectorAll) {
+                            e.target.querySelectorAll('.has-error-fallback').forEach(function (g) {
+                                g.classList.remove('has-error-fallback');
+                            });
                         }
                     });
                 }, true);
@@ -1069,49 +1095,57 @@
                 'dashboard': {
                     page: 'dashboard',
                     nav: 'dashboard',
-                    titleHtml: 'Dividend <span>Dashboard</span>',
+                    titleLead: 'Dividend ',
+                    titleAccent: 'Dashboard',
                     subtitle: 'Tracking payouts across your portfolio'
                 },
                 'dividend-graph': {
                     page: 'dividend-graph',
                     nav: 'dividend-graph',
-                    titleHtml: 'Dividend <span>Graph</span>',
+                    titleLead: 'Dividend ',
+                    titleAccent: 'Graph',
                     subtitle: 'Visual representation of your dividend income'
                 },
                 'yield-breakdown': {
                     page: 'yield-breakdown',
                     nav: 'dashboard',
-                    titleHtml: 'Annualized <span>Yield</span>',
+                    titleLead: 'Annualized ',
+                    titleAccent: 'Yield',
                     subtitle: 'Detailed yield calculation breakdown'
                 },
                 'view-investment': {
                     page: 'view-investment',
                     nav: 'dashboard',
-                    titleHtml: 'Holding <span>Overview</span>',
+                    titleLead: 'Holding ',
+                    titleAccent: 'Overview',
                     subtitle: 'Holding overview and dividend history'
                 },
                 'add-investment': {
                     page: 'add-investment',
                     nav: 'new',
-                    titleHtml: 'Add <span>Investment</span>',
+                    titleLead: 'Add ',
+                    titleAccent: 'Investment',
                     subtitle: 'Create a new holding or top up an existing position'
                 },
                 'edit-investment': {
                     page: 'edit-investment',
                     nav: 'dashboard',
-                    titleHtml: 'Edit <span>Investment</span>',
+                    titleLead: 'Edit ',
+                    titleAccent: 'Investment',
                     subtitle: 'Loading holding details…'
                 },
                 'dividend-form': {
                     page: 'dividend-form',
                     nav: 'new',
-                    titleHtml: 'Record <span>Dividend</span>',
+                    titleLead: 'Record ',
+                    titleAccent: 'Dividend',
                     subtitle: 'Log a dividend payout for one of your holdings'
                 },
                 'settings': {
                     page: 'settings',
                     nav: 'settings',
-                    titleHtml: 'Admin <span>Settings</span>',
+                    titleLead: 'Admin ',
+                    titleAccent: 'Settings',
                     subtitle: 'Manage application settings and database'
                 }
             };
@@ -1201,7 +1235,8 @@
                     return {
                         page: 'yield-breakdown',
                         nav: 'dashboard',
-                        titleHtml: SKELETON_PRESETS['yield-breakdown'].titleHtml,
+                        titleLead: SKELETON_PRESETS['yield-breakdown'].titleLead,
+                        titleAccent: SKELETON_PRESETS['yield-breakdown'].titleAccent,
                         subtitle: yearParam ? 'Detailed breakdown for ' + yearParam : SKELETON_PRESETS['yield-breakdown'].subtitle
                     };
                 }
@@ -1214,7 +1249,8 @@
                     return {
                         page: 'edit-investment',
                         nav: 'dashboard',
-                        titleHtml: SKELETON_PRESETS['edit-investment'].titleHtml,
+                        titleLead: SKELETON_PRESETS['edit-investment'].titleLead,
+                        titleAccent: SKELETON_PRESETS['edit-investment'].titleAccent,
                         subtitle: holding.name ? 'Update details for ' + holding.name : SKELETON_PRESETS['edit-investment'].subtitle
                     };
                 }
@@ -1223,7 +1259,8 @@
                     const base = Object.assign({}, SKELETON_PRESETS['view-investment']);
                     if (holding.name) {
                         base.titleText = holding.name;
-                        base.titleHtml = '';
+                        base.titleLead = '';
+                        base.titleAccent = '';
                         base.ticker = holding.ticker || '';
                     }
                     return base;
@@ -1237,7 +1274,8 @@
                     return {
                         page: 'dividend-form',
                         nav: 'dashboard',
-                        titleHtml: 'Edit <span>Dividend</span>',
+                        titleLead: 'Edit ',
+                        titleAccent: 'Dividend',
                         subtitle: 'Loading dividend record…'
                     };
                 }
@@ -1251,7 +1289,8 @@
                 return {
                     page: 'dashboard',
                     nav: 'dashboard',
-                    titleHtml: SKELETON_PRESETS.dashboard.titleHtml,
+                    titleLead: SKELETON_PRESETS.dashboard.titleLead,
+                    titleAccent: SKELETON_PRESETS.dashboard.titleAccent,
                     subtitle: dashYear
                         ? 'Tracking ' + dashYear + ' payouts across your portfolio'
                         : SKELETON_PRESETS.dashboard.subtitle
@@ -1275,14 +1314,23 @@
                 });
 
                 document.querySelectorAll('.navbar.sidebar [data-nav-key]').forEach(function (el) {
-                    el.classList.toggle('active', el.getAttribute('data-nav-key') === target.nav);
+                    const isActive = el.getAttribute('data-nav-key') === target.nav;
+                    el.classList.toggle('active', isActive);
+                    if (el.tagName === 'A') {
+                        if (isActive) el.setAttribute('aria-current', 'page');
+                        else el.removeAttribute('aria-current');
+                    }
                 });
 
                 if (titleEl) {
                     if (target.titleText) {
                         titleEl.textContent = target.titleText;
+                    } else if (target.titleAccent) {
+                        const span = document.createElement('span');
+                        span.textContent = target.titleAccent;
+                        titleEl.replaceChildren(document.createTextNode(target.titleLead || ''), span);
                     } else {
-                        titleEl.innerHTML = target.titleHtml || 'Loading';
+                        titleEl.textContent = target.titleLead || 'Loading';
                     }
                 }
 
@@ -1323,7 +1371,12 @@
                     });
                 }
                 document.querySelectorAll('.navbar.sidebar [data-nav-key]').forEach(function (el) {
-                    el.classList.toggle('active', el.getAttribute('data-nav-key') === initialNavKey);
+                    const isActive = el.getAttribute('data-nav-key') === initialNavKey;
+                    el.classList.toggle('active', isActive);
+                    if (el.tagName === 'A') {
+                        if (isActive) el.setAttribute('aria-current', 'page');
+                        else el.removeAttribute('aria-current');
+                    }
                 });
             };
 

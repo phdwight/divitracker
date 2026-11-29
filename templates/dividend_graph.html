@@ -58,15 +58,15 @@
     <div class="stats-grid graph-kpi-strip">
         <div class="stat-card stat-card-dividends">
             <div class="stat-label">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
-                <h3>Total Displayed</h3>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+                <h2>Total Displayed</h2>
             </div>
             <p class="stat-value maskable" id="totalValue">{{ format_currency(chart_data | sum(attribute='value')) }}</p>
         </div>
         <div class="stat-card stat-card-invested">
             <div class="stat-label">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-                <h3>Highest</h3>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                <h2>Highest</h2>
             </div>
             <p class="stat-value maskable" id="maxValue">
                 {% if chart_data %}
@@ -80,22 +80,23 @@
 
     <div class="graph-container">
         <div class="chart-wrapper maskable">
-            <canvas id="dividendChart"></canvas>
+            <canvas id="dividendChart" role="img" aria-label="Dividend income bar chart with cumulative total line">Dividend income chart. Refer to the Data Table below for full values.</canvas>
         </div>
     </div>
 
     <details class="data-table-section collapsible-section" open>
         <summary class="collapsible-header">
             <span class="collapsible-title">Data Table</span>
-            <span class="collapsible-chevron">▾</span>
+            <span class="collapsible-chevron" aria-hidden="true">▾</span>
         </summary>
-        <div class="table-container" tabindex="0" role="region" aria-label="Dividend data table">
+        <div class="table-container" tabindex="0" role="region" aria-labelledby="graph-table-caption">
             <table class="data-table">
+                <caption id="graph-table-caption" class="visually-hidden">Dividend income by period</caption>
                 <thead>
                     <tr>
-                        <th>Period</th>
-                        <th>Amount</th>
-                        <th>Cumulative Total</th>
+                        <th scope="col">Period</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Cumulative Total</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -111,7 +112,7 @@
                 </tbody>
                 <tfoot>
                     <tr>
-                        <th>Total</th>
+                        <th scope="row">Total</th>
                         <th class="maskable">{{ format_currency(chart_data | sum(attribute='value')) }}</th>
                         <th></th>
                     </tr>
@@ -125,22 +126,23 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h1 id="modalTitle" class="modal-title">Dividend Details</h1>
-                <button type="button" class="modal-close" aria-label="Close dividend details" commandfor="dividendModal" command="close">&times;</button>
+                <button type="button" class="modal-close" aria-label="Close dividend details" commandfor="dividendModal" command="close" autofocus>&times;</button>
             </div>
             <div class="modal-body">
                 <table class="data-table">
+                    <caption class="visually-hidden">Dividend breakdown for selected period</caption>
                     <thead>
                         <tr>
-                            <th>Investment</th>
-                            <th>Amount</th>
-                            <th>Frequency</th>
+                            <th scope="col">Investment</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Frequency</th>
                         </tr>
                     </thead>
                     <tbody id="modalTableBody">
                     </tbody>
                     <tfoot>
                         <tr>
-                            <th>Total</th>
+                            <th scope="row">Total</th>
                             <th id="modalTotal"></th>
                             <th></th>
                         </tr>
@@ -153,202 +155,226 @@
 {% endblock content %}
 
 {% block scripts %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script
+    src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"
+    integrity="sha384-wFIO1nJgUOP2XDesMi2Xqyej8+jLnzOfBrJbdvz7Pp+UI88xOiL08fKFupi2KqR0"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+    defer
+></script>
 <script>
-    const chartData = {{ chart_data | tojson }};
-    const labels = chartData.map(d => d.label);
-    const values = chartData.map(d => d.value);
+    document.addEventListener('DOMContentLoaded', function () {
+        const chartData = {{ chart_data | tojson }};
+        const labels = chartData.map(d => d.label);
+        const values = chartData.map(d => d.value);
 
-    // Calculate cumulative values
-    let cumulative = 0;
-    const cumulativeValues = values.map(v => {
-        cumulative += v;
-        return cumulative;
-    });
+        // Calculate cumulative values
+        let cumulative = 0;
+        const cumulativeValues = values.map(v => {
+            cumulative += v;
+            return cumulative;
+        });
 
-    const ctx = document.getElementById('dividendChart').getContext('2d');
+        const canvasEl = document.getElementById('dividendChart');
+        const ctx = canvasEl ? canvasEl.getContext('2d') : null;
+        const currencySymbol = '{{ settings.currency.symbol if settings else "₱" }}';
 
-    // Forest & Amber theme chart defaults (color1.tiff palette)
-    Chart.defaults.color = '#B89F84';
-    Chart.defaults.borderColor = 'rgba(243, 210, 175, 0.09)';
-    Chart.defaults.font.family = "'Manrope', -apple-system, sans-serif";
+        function formatCurrency(value) {
+            return currencySymbol + value.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
 
-    // Calculate gradient for bars (#A55704 burnt amber)
-    const gradient = ctx.createLinearGradient(0, 0, 0, 400);
-    gradient.addColorStop(0, 'rgba(196, 107, 11, 0.90)');
-    gradient.addColorStop(1, 'rgba(165, 87, 4, 0.12)');
+        let dividendChart = null;
+        if (ctx && typeof Chart !== 'undefined') {
+            // Forest & Amber theme chart defaults (color1.tiff palette)
+            Chart.defaults.color = '#B89F84';
+            Chart.defaults.borderColor = 'rgba(243, 210, 175, 0.09)';
+            Chart.defaults.font.family = "'Manrope', -apple-system, sans-serif";
 
-    const currencySymbol = '{{ settings.currency.symbol if settings else "₱" }}';
+            // Calculate gradient for bars (#A55704 burnt amber)
+            const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(196, 107, 11, 0.90)');
+            gradient.addColorStop(1, 'rgba(165, 87, 4, 0.12)');
 
-    function formatCurrency(value) {
-        return currencySymbol + value.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
-    }
-
-    const dividendChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: labels,
-            datasets: [
-                {
-                    label: 'Dividend Amount',
-                    data: values,
-                    backgroundColor: gradient,
-                    borderColor: '#D98A36',
-                    borderWidth: 1,
-                    borderRadius: 6,
-                    order: 2,
-                    yAxisID: 'y',
-                },
-                {
-                    label: 'Cumulative Total',
-                    data: cumulativeValues,
-                    type: 'line',
-                    borderColor: '#F3D2AF',
-                    backgroundColor: 'rgba(243, 210, 175, 0.10)',
-                    borderWidth: 2.5,
-                    pointBackgroundColor: '#F8EADC',
-                    pointBorderColor: '#09251C',
-                    pointBorderWidth: 2,
-                    pointRadius: 4,
-                    pointHoverRadius: 6,
-                    fill: true,
-                    tension: 0.3,
-                    order: 1,
-                    yAxisID: 'y1',
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: {
-                mode: 'index',
-                intersect: false,
-            },
-            onClick: function(event, elements) {
-                if (elements.length > 0) {
-                    const index = elements[0].index;
-                    const data = chartData[index];
-                    if (data.details && data.details.length > 0) {
-                        showDividendDetails(data.label, data.details, data.value);
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    display: true,
-                    position: 'top',
-                    labels: {
-                        usePointStyle: true,
-                        padding: 20,
-                    }
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            return context.dataset.label + ': ' + currencySymbol + context.raw.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            dividendChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Dividend Amount',
+                            data: values,
+                            backgroundColor: gradient,
+                            borderColor: '#D98A36',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            order: 2,
+                            yAxisID: 'y',
                         },
-                        afterBody: function(context) {
-                            const index = context[0].dataIndex;
+                        {
+                            label: 'Cumulative Total',
+                            data: cumulativeValues,
+                            type: 'line',
+                            borderColor: '#F3D2AF',
+                            backgroundColor: 'rgba(243, 210, 175, 0.10)',
+                            borderWidth: 2.5,
+                            pointBackgroundColor: '#F8EADC',
+                            pointBorderColor: '#09251C',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            fill: true,
+                            tension: 0.3,
+                            order: 1,
+                            yAxisID: 'y1',
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    onClick: function(event, elements) {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
                             const data = chartData[index];
                             if (data.details && data.details.length > 0) {
-                                return '\nClick to view breakdown';
+                                showDividendDetails(data.label, data.details, data.value);
                             }
-                            return '';
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + currencySymbol + context.raw.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                                },
+                                afterBody: function(context) {
+                                    const index = context[0].dataIndex;
+                                    const data = chartData[index];
+                                    if (data.details && data.details.length > 0) {
+                                        return '\nClick to view breakdown';
+                                    }
+                                    return '';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Dividend Amount'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return currencySymbol + value.toLocaleString();
+                                }
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Cumulative Total'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return currencySymbol + value.toLocaleString();
+                                }
+                            },
+                            grid: {
+                                drawOnChartArea: false,
+                            },
                         }
                     }
                 }
-            },
-            scales: {
-                y: {
-                    type: 'linear',
-                    display: true,
-                    position: 'left',
-                    beginAtZero: true,
-                    title: {
-                        display: true,
-                        text: 'Dividend Amount'
-                    },
-                    ticks: {
-                        callback: function(value) {
-                            return currencySymbol + value.toLocaleString();
-                        }
-                    }
-                },
-                y1: {
-                    type: 'linear',
-                    display: true,
-                    position: 'right',
-                    beginAtZero: true,
-                    title: {
-                        display: true,
-                        text: 'Cumulative Total'
-                    },
-                    ticks: {
-                        callback: function(value) {
-                            return currencySymbol + value.toLocaleString();
-                        }
-                    },
-                    grid: {
-                        drawOnChartArea: false,
-                    },
+            });
+        }
+
+        // Toggle cumulative line visibility
+        window.toggleCumulative = function () {
+            if (!dividendChart) return;
+            const showCumulative = document.getElementById('show-cumulative').checked;
+            dividendChart.data.datasets[1].hidden = !showCumulative;
+            dividendChart.options.scales.y1.display = showCumulative;
+            dividendChart.update();
+        };
+
+        // Modal functions
+        const dividendModal = document.getElementById('dividendModal');
+
+        if (dividendModal) {
+            dividendModal.addEventListener('cancel', function(e) {
+                if (window.supportsTopLayerExit && !window.supportsTopLayerExit()) {
+                    e.preventDefault();
+                    closeModal();
                 }
+            });
+        }
+
+        function showDividendDetails(period, details, total) {
+            const modalTitle = document.getElementById('modalTitle');
+            const modalTableBody = document.getElementById('modalTableBody');
+            const modalTotal = document.getElementById('modalTotal');
+
+            modalTitle.textContent = 'Dividend Details - ' + period;
+            modalTotal.textContent = formatCurrency(total);
+
+            // Build table rows safely with DOM nodes instead of innerHTML
+            const rows = details.map(function (d) {
+                const tr = document.createElement('tr');
+
+                const nameTd = document.createElement('td');
+                const link = document.createElement('a');
+                link.href = '/investments/' + encodeURIComponent(String(d.investment_id));
+                link.textContent = d.investment_name;
+                nameTd.appendChild(link);
+
+                const amountTd = document.createElement('td');
+                amountTd.textContent = formatCurrency(d.amount);
+
+                const freqTd = document.createElement('td');
+                freqTd.textContent = d.frequency;
+
+                tr.append(nameTd, amountTd, freqTd);
+                return tr;
+            });
+            modalTableBody.replaceChildren(...rows);
+
+            if (dividendModal) {
+                dividendModal.removeAttribute('data-closing');
+                if (typeof dividendModal.showModal === 'function') {
+                    dividendModal.showModal();
+                }
+            }
+        }
+
+        function closeModal() {
+            if (!dividendModal) return;
+            if (window.closeTopLayer) {
+                window.closeTopLayer(dividendModal);
+            } else if (typeof dividendModal.close === 'function') {
+                dividendModal.close();
             }
         }
     });
-
-    // Toggle cumulative line visibility
-    function toggleCumulative() {
-        const showCumulative = document.getElementById('show-cumulative').checked;
-        dividendChart.data.datasets[1].hidden = !showCumulative;
-        dividendChart.options.scales.y1.display = showCumulative;
-        dividendChart.update();
-    }
-
-    // Modal functions
-    const dividendModal = document.getElementById('dividendModal');
-
-    if (dividendModal) {
-        dividendModal.addEventListener('cancel', function(e) {
-            if (window.supportsTopLayerExit && !window.supportsTopLayerExit()) {
-                e.preventDefault();
-                closeModal();
-            }
-        });
-    }
-
-    function showDividendDetails(period, details, total) {
-        const modalTitle = document.getElementById('modalTitle');
-        const modalTableBody = document.getElementById('modalTableBody');
-        const modalTotal = document.getElementById('modalTotal');
-
-        modalTitle.textContent = 'Dividend Details - ' + period;
-        modalTotal.textContent = formatCurrency(total);
-
-        // Build table rows
-        modalTableBody.innerHTML = details.map(d => `
-            <tr>
-                <td><a href="/investments/${d.investment_id}">${d.investment_name}</a></td>
-                <td>${formatCurrency(d.amount)}</td>
-                <td>${d.frequency}</td>
-            </tr>
-        `).join('');
-
-        if (dividendModal) {
-            dividendModal.removeAttribute('data-closing');
-            if (typeof dividendModal.showModal === 'function') {
-                dividendModal.showModal();
-            }
-        }
-    }
-
-    function closeModal() {
-        if (!dividendModal) return;
-        if (window.closeTopLayer) {
-            window.closeTopLayer(dividendModal);
-        } else if (typeof dividendModal.close === 'function') {
-            dividendModal.close();
-        }
-    }
 </script>
 {% endblock scripts %}

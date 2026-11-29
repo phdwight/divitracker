@@ -18,17 +18,19 @@
                        name="amount" 
                        step="0.01" 
                        min="0.01"
+                       inputmode="decimal"
                        value="{{ dividend.amount }}"
                        required
+                       aria-describedby="amount-help"
                        data-error="amount-error">
                 <span id="amount-error" class="field-error">Enter a dividend amount greater than 0.</span>
-                <small class="form-help">Enter the dividend amount you received</small>
+                <small id="amount-help" class="form-help">Enter the dividend amount you received</small>
             </div>
 
-            <div class="form-group">
-                <label>Dividend Period *</label>
+            <fieldset class="form-group form-fieldset">
+                <legend>Dividend Period <span aria-hidden="true">*</span></legend>
                 <div class="period-inputs">
-                    <select id="period_month" name="period_month" required data-error="period_month-error">
+                    <select id="period_month" name="period_month" required aria-label="Dividend month" aria-describedby="period-help" data-error="period_month-error">
                         <option value="">-- Month --</option>
                         <option value="1" {% if dividend.period_month == 1 %}selected{% endif %}>January</option>
                         <option value="2" {% if dividend.period_month == 2 %}selected{% endif %}>February</option>
@@ -43,7 +45,7 @@
                         <option value="11" {% if dividend.period_month == 11 %}selected{% endif %}>November</option>
                         <option value="12" {% if dividend.period_month == 12 %}selected{% endif %}>December</option>
                     </select>
-                    <select id="period_year" name="period_year" required data-error="period_year-error">
+                    <select id="period_year" name="period_year" required aria-label="Dividend year" aria-describedby="period-help" data-error="period_year-error">
                         <option value="">-- Year --</option>
                         {% for year in range(2020, 2031) %}
                         <option value="{{ year }}" {% if dividend.period_year == year %}selected{% endif %}>{{ year }}</option>
@@ -52,8 +54,8 @@
                 </div>
                 <span id="period_month-error" class="field-error">Choose the payout month.</span>
                 <span id="period_year-error" class="field-error">Choose the payout year.</span>
-                <small class="form-help">Select the month and year this dividend is for</small>
-            </div>
+                <small id="period-help" class="form-help">Select the month and year this dividend is for</small>
+            </fieldset>
 
             <div class="form-group">
                 <label for="investment_amount_at_time">Investment Amount at Time ({{ currency_symbol }})</label>
@@ -62,12 +64,14 @@
                        name="investment_amount_at_time" 
                        step="0.01" 
                        min="0.01"
-                       value="{{ dividend.investment_amount_at_time or '' }}">
-                <small class="form-help">The investment value when this dividend was received (must be greater than zero)</small>
+                       inputmode="decimal"
+                       value="{{ dividend.investment_amount_at_time or '' }}"
+                       aria-describedby="investment_amount_at_time-help">
+                <small id="investment_amount_at_time-help" class="form-help">The investment value when this dividend was received (must be greater than zero)</small>
             </div>
 
-            <div class="form-group">
-                <label>Dividend Frequency *</label>
+            <fieldset class="form-group form-fieldset">
+                <legend>Dividend Frequency <span aria-hidden="true">*</span></legend>
                 <div class="radio-group">
                     <label class="radio-option">
                         <input type="radio" name="frequency" value="monthly" {% if dividend.frequency == 'monthly' %}checked{% endif %} required>
@@ -98,7 +102,7 @@
                         </span>
                     </label>
                 </div>
-            </div>
+            </fieldset>
 
             <div class="form-group">
                 <label for="notes">Notes (Optional)</label>
