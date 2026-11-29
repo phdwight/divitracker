@@ -10,6 +10,7 @@
 :root {
     color-scheme: dark;
     interpolate-size: allow-keywords;
+    --target-size: 24px;
 
     /* Scrollbar tokens */
     --scrollbar-thumb: rgba(243, 210, 175, 0.34);
@@ -122,11 +123,28 @@ html {
     overflow-x: clip;
     overscroll-behavior-x: none;
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+}
+
+@media (pointer: coarse) {
+    :root {
+        --target-size: 44px;
+    }
+}
+
+:where(a, code) {
+    overflow-wrap: anywhere;
+}
+
+:where(.icon-btn, .pagination-btn, .close-btn, .modal-close, .sidebar-pos-btn, .filter-chip) {
+    min-block-size: var(--target-size);
+    min-inline-size: var(--target-size);
 }
 
 body {
     font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size-adjust: from-font;
+    overflow-wrap: break-word;
     background:
         radial-gradient(1100px 540px at 78% -6%, rgba(165, 87, 4, 0.30), transparent 68%),
         radial-gradient(900px 500px at 14% 18%, rgba(243, 210, 175, 0.09), transparent 65%),
@@ -138,6 +156,7 @@ body {
     color: var(--text-color);
     line-height: 1.6;
     min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
     max-width: 100%;
     overflow-x: hidden;
@@ -219,6 +238,7 @@ svg {
     display: flex;
     flex-direction: row;
     min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
     max-width: 100%;
     min-width: 0;
@@ -242,6 +262,7 @@ body.sidebar-right .app-shell {
     position: sticky;
     top: 0;
     height: 100vh;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -398,6 +419,7 @@ body.sidebar-right .navbar.sidebar {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
+    min-height: 100dvh;
 }
 
 .page-topbar {
@@ -509,11 +531,13 @@ body.sidebar-right .navbar.sidebar {
     left: calc(100% + 10px);
     top: 0;
     min-width: 220px;
+    transform-origin: top left;
 }
 
 body.sidebar-right .new-menu-panel {
     left: auto;
     right: calc(100% + 10px);
+    transform-origin: top right;
 }
 
 .view-menu-panel {
@@ -521,12 +545,14 @@ body.sidebar-right .new-menu-panel {
     top: calc(100% + 8px);
     min-width: 280px;
     padding: 12px;
+    transform-origin: top right;
 }
 
 .row-menu-panel {
     right: 0;
     top: calc(100% + 6px);
     min-width: 185px;
+    transform-origin: top right;
 }
 
 @supports (position-area: block-end) {
@@ -733,7 +759,9 @@ body.amounts-masked .maskable {
     cursor: pointer;
 }
 
-body.amounts-masked .maskable:hover {
+body.amounts-masked .maskable:hover,
+body.amounts-masked .maskable:focus,
+body.amounts-masked .maskable:focus-within {
     filter: blur(0);
 }
 
@@ -758,9 +786,14 @@ main.container {
     backdrop-filter: var(--glass-blur-sm);
     -webkit-backdrop-filter: var(--glass-blur-sm);
     box-shadow: var(--glass-highlight-sm), 0 8px 24px rgba(0, 0, 0, 0.25);
-    animation: slideIn 0.3s ease;
     transition: opacity 0.3s ease;
     font-size: 14.5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .alert {
+        animation: slideIn 0.3s ease;
+    }
 }
 
 @keyframes slideIn {
@@ -1133,6 +1166,7 @@ main.container {
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    flex-wrap: balance;
 }
 
 .filter-chip {
@@ -1196,6 +1230,7 @@ main.container {
     border: 1px solid var(--pill-border);
     box-shadow: var(--glass-highlight-sm), 0 4px 14px rgba(0, 0, 0, 0.20);
     color: var(--text-color);
+    caret-color: var(--accent-soft);
     font-family: inherit;
     font-size: 13.5px;
     transition: border-color 0.15s ease, background-color 0.15s ease, width 0.2s ease, box-shadow 0.15s ease;
@@ -1224,6 +1259,11 @@ main.container {
     border-radius: var(--radius-card);
     overflow: visible;
     position: relative;
+}
+
+.holdings-table-card:has(> .table-container:focus-visible) {
+    outline: 2px solid rgba(243, 210, 175, 0.75);
+    outline-offset: 2px;
 }
 
 .holdings-table-card:has(details[open]),
@@ -1880,7 +1920,7 @@ details.collapsible-section:not([open])::details-content {
     box-shadow: var(--glow-shadow), inset 0 1px 0 rgba(255, 248, 240, 0.32);
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
     color: var(--text-bright);
     background: linear-gradient(135deg, #d67812, var(--accent-bright));
     box-shadow: 0 8px 30px rgba(165, 87, 4, 0.58), inset 0 1px 0 rgba(255, 248, 240, 0.38);
@@ -1896,7 +1936,7 @@ details.collapsible-section:not([open])::details-content {
     font-weight: 500;
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
     background: rgba(248, 234, 220, 0.14);
     border-color: rgba(248, 234, 220, 0.36);
     color: var(--text-color);
@@ -1911,7 +1951,7 @@ details.collapsible-section:not([open])::details-content {
     color: var(--good);
 }
 
-.btn-success:hover {
+.btn-success:hover:not(:disabled) {
     background: rgba(92, 230, 160, 0.25);
     color: var(--good);
 }
@@ -1925,7 +1965,7 @@ details.collapsible-section:not([open])::details-content {
     color: var(--bad);
 }
 
-.btn-danger:hover {
+.btn-danger:hover:not(:disabled) {
     background: rgba(244, 131, 125, 0.25);
     color: var(--bad);
 }
@@ -1939,7 +1979,7 @@ details.collapsible-section:not([open])::details-content {
     color: var(--text-soft);
 }
 
-.btn-info:hover {
+.btn-info:hover:not(:disabled) {
     background: rgba(248, 234, 220, 0.14);
     color: var(--text-color);
 }
@@ -1953,7 +1993,7 @@ details.collapsible-section:not([open])::details-content {
     color: var(--warn);
 }
 
-.btn-warning:hover {
+.btn-warning:hover:not(:disabled) {
     background: rgba(245, 196, 94, 0.25);
     color: var(--warn);
 }
@@ -2124,6 +2164,7 @@ details.collapsible-section:not([open])::details-content {
     box-shadow: inset 0 1px 0 rgba(255, 248, 240, 0.12), inset 0 2px 6px rgba(0, 0, 0, 0.22);
     border-radius: 14px;
     color: var(--text-color);
+    caret-color: var(--accent-soft);
     font-family: inherit;
     font-size: 14.5px;
     transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
@@ -2171,6 +2212,7 @@ details.collapsible-section:not([open])::details-content {
 
 .form-group textarea {
     field-sizing: content;
+    resize: vertical;
     height: auto;
     min-block-size: 3lh;
     max-block-size: 10lh;
@@ -2315,6 +2357,7 @@ details.collapsible-section:not([open])::details-content {
 .investment-chips {
     display: flex;
     flex-wrap: wrap;
+    flex-wrap: balance;
     gap: 0.5rem;
 }
 
@@ -3150,6 +3193,7 @@ details.collapsible-section:not([open])::details-content {
 
 .error-suggestions li::before {
     content: "•";
+    content: "•" / "";
     position: absolute;
     left: 0;
     color: var(--accent-soft);
@@ -3380,6 +3424,10 @@ details.collapsible-section:not([open])::details-content {
 }
 
 @media (max-width: 768px) {
+    html {
+        scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+    }
+
     .container {
         padding: 0 16px;
         max-width: 100%;
@@ -3397,7 +3445,7 @@ details.collapsible-section:not([open])::details-content {
         width: 100%;
         max-width: 100%;
         min-width: 0;
-        padding-bottom: 76px;
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
         overflow-x: hidden;
     }
 
@@ -3446,8 +3494,9 @@ details.collapsible-section:not([open])::details-content {
         top: auto;
         width: 100%;
         max-width: 100%;
-        height: 66px;
-        padding: 6px 8px;
+        height: auto;
+        min-block-size: 66px;
+        padding: 6px max(8px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
         border-right: none;
         border-left: none;
         border-top: 1px solid var(--card-border);
@@ -3860,7 +3909,12 @@ body.is-loading-skeleton .optimistic-skeleton-root {
 
 .skeleton-page.is-active {
     display: block;
-    animation: skeletonFadeIn 0.12s ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .skeleton-page.is-active {
+        animation: skeletonFadeIn 0.12s ease-out;
+    }
 }
 
 @keyframes skeletonFadeIn {
@@ -3894,7 +3948,12 @@ body.is-loading-skeleton .optimistic-skeleton-root {
         rgba(248, 234, 220, 0.06) 100%
     );
     background-size: 220% 100%;
-    animation: skeletonShimmer 1.35s infinite linear;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .skeleton-bone {
+        animation: skeletonShimmer 1.35s infinite linear;
+    }
 }
 
 .skeleton-bone-accent {
@@ -4290,25 +4349,21 @@ body.is-loading-skeleton .optimistic-skeleton-root {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .skeleton-bone {
-        animation: none;
-    }
-
-    .skeleton-page.is-active {
-        animation: none;
-    }
-}
-
 /* ============================================================
    Modern Web Guidance: View Transitions, Native Dialogs,
    Typography Wrapping & Custom Scrollbars
    ============================================================ */
-@media (prefers-reduced-motion: no-preference) {
-    @view-transition {
-        navigation: auto;
-    }
+@view-transition {
+    navigation: auto;
+}
 
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
     .navbar.sidebar {
         view-transition-name: app-sidebar;
     }
@@ -4323,6 +4378,10 @@ body.is-loading-skeleton .optimistic-skeleton-root {
 
     ::view-transition-new(app-content) {
         animation: mwgFadeIn 0.18s ease-out both;
+    }
+
+    :where(.btn, .icon-btn, .filter-chip, .chip):active {
+        scale: 0.97;
     }
 }
 
@@ -4341,6 +4400,7 @@ body.is-loading-skeleton .optimistic-skeleton-root {
 h1,
 h2,
 h3,
+th,
 .modal-title {
     text-wrap: balance;
 }
@@ -4358,23 +4418,20 @@ h3,
 .modal-body,
 .settings-nav {
     scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-    scrollbar-width: thin;
+}
+
+.modal-body,
+.settings-nav {
+    overscroll-behavior: contain;
 }
 
 .table-container[tabindex="0"]:focus-visible {
     outline: 2px solid rgba(243, 210, 175, 0.75);
-    outline-offset: 2px;
+    outline-offset: -2px;
     border-radius: 10px;
 }
 
 @supports not (scrollbar-color: auto) {
-    html,
-    .table-container,
-    .modal-body,
-    .settings-nav {
-        scrollbar-width: auto;
-    }
-
     html::-webkit-scrollbar,
     .table-container::-webkit-scrollbar,
     .modal-body::-webkit-scrollbar,

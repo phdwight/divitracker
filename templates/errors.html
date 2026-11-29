@@ -13,7 +13,7 @@
         <div class="error-actions">
             <a href="{{ url_for('main.index') }}" class="btn btn-primary">← Back to Dashboard</a>
             {% if error_code == 404 %}
-            <button type="button" class="btn btn-secondary" onclick="history.back()">Go Back</button>
+            <button type="button" class="btn btn-secondary" data-action="history-back">Go Back</button>
             {% endif %}
         </div>
         

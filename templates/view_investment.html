@@ -40,7 +40,8 @@
         function updatePageFilters() {
             const year = document.getElementById('year-select')?.value || {{ selected_year }};
             const perPage = document.getElementById('per-page-select')?.value || {{ items_per_page }};
-            const url = '?year=' + year + '&per_page=' + perPage;
+            const params = new URLSearchParams({ year: String(year), per_page: String(perPage) });
+            const url = '?' + params.toString();
             if (window.navigateWithSkeleton) {
                 window.navigateWithSkeleton(url);
             } else {
@@ -51,7 +52,8 @@
         function goToPage(page) {
             const year = document.getElementById('year-select')?.value || {{ selected_year }};
             const perPage = document.getElementById('per-page-select')?.value || {{ items_per_page }};
-            const url = '?year=' + year + '&per_page=' + perPage + '&page=' + page;
+            const params = new URLSearchParams({ year: String(year), per_page: String(perPage), page: String(page) });
+            const url = '?' + params.toString();
             if (window.navigateWithSkeleton) {
                 window.navigateWithSkeleton(url);
             } else {

@@ -209,6 +209,6 @@ def _register_security_headers(app: Flask) -> None:
         response.headers.setdefault("Cross-Origin-Resource-Policy", "same-origin")
         response.headers.setdefault(
             "Permissions-Policy",
-            "camera=(), geolocation=(), microphone=()",
+            "camera=(), geolocation=(), microphone=(), accelerometer=()",
         )
         return response
