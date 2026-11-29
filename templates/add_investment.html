@@ -37,7 +37,9 @@
                            id="ticker"
                            name="ticker"
                            placeholder="e.g., AAPL, AREIT"
-                           maxlength="20">
+                           maxlength="20"
+                           autocorrect="off"
+                           spellcheck="false">
                 </div>
                 <div class="form-group">
                     <label for="amount">Investment Amount ({{ currency_symbol }}) *</label>
@@ -46,6 +48,7 @@
                            name="amount"
                            step="0.01"
                            min="0"
+                           inputmode="decimal"
                            placeholder="0.00"
                            required
                            data-error="amount-error">
@@ -60,8 +63,10 @@
                        name="current_value"
                        step="0.01"
                        min="0"
-                       placeholder="Leave blank if unchanged">
-                <small class="form-help">Used to calculate unrealized paper gain or loss</small>
+                       inputmode="decimal"
+                       placeholder="Leave blank if unchanged"
+                       aria-describedby="current_value-help">
+                <small id="current_value-help" class="form-help">Used to calculate unrealized paper gain or loss</small>
             </div>
 
             <div class="form-actions">
@@ -74,7 +79,7 @@
     <aside class="holding-preview-card card">
         <div class="preview-card-header">
             <span class="preview-badge" id="preview-mode-badge">New Holding</span>
-            <h3 id="preview-name">Position Summary</h3>
+            <h2 id="preview-name">Position Summary</h2>
             <span class="ticker-badge hidden" id="preview-ticker"></span>
         </div>
         <div class="preview-metrics">

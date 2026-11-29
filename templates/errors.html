@@ -5,7 +5,7 @@
 {% block content %}
 <div class="error-page">
     <div class="error-container">
-        <div class="error-icon">{{ error_icon }}</div>
+        <div class="error-icon" aria-hidden="true">{{ error_icon }}</div>
         <h1 class="error-code">{{ error_code }}</h1>
         <h2 class="error-title">{{ error_title }}</h2>
         <p class="error-message">{{ error_message }}</p>
@@ -13,7 +13,7 @@
         <div class="error-actions">
             <a href="{{ url_for('main.index') }}" class="btn btn-primary">← Back to Dashboard</a>
             {% if error_code == 404 %}
-            <a href="javascript:history.back()" class="btn btn-secondary">Go Back</a>
+            <button type="button" class="btn btn-secondary" onclick="history.back()">Go Back</button>
             {% endif %}
         </div>
         

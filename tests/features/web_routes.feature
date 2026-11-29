@@ -346,3 +346,56 @@ Feature: Web Routes
         Then I should see status code 200
         And the page should contain raw markup 'data-error="investment_id-error"'
         And the page should contain raw markup 'class="field-error"'
+
+    # Modern Web Guidance Audit Updates
+    Scenario: Responses include default security headers
+        When I visit "/"
+        Then I should see status code 200
+        And the response header "X-Content-Type-Options" should contain "nosniff"
+        And the response header "Referrer-Policy" should contain "strict-origin-when-cross-origin"
+        And the response header "X-Frame-Options" should contain "DENY"
+        And the response header "Content-Security-Policy" should contain "frame-ancestors 'none'"
+        And the response header "Cross-Origin-Opener-Policy" should contain "same-origin-allow-popups"
+        And the response header "Cross-Origin-Resource-Policy" should contain "same-origin"
+        And the response header "Permissions-Policy" should contain "camera=()"
+
+    Scenario: Document metadata and navigation include skip link and semantic landmarks
+        When I visit "/"
+        Then I should see status code 200
+        And the page should contain raw markup 'name="referrer" content="strict-origin-when-cross-origin"'
+        And the page should contain raw markup 'name="text-scale" content="scale"'
+        And the page should contain raw markup 'href="#main-content"'
+        And the page should contain raw markup '<main id="main-content" tabindex="-1"'
+        And the page should contain raw markup 'aria-label="Primary"'
+        And the page should contain raw markup 'aria-current="page"'
+
+    Scenario: Dashboard uses search landmark and sortable table semantics
+        Given an investment "Alpha Corp" with ticker "ALPH" exists
+        When I visit "/?hide_zero=false&sort=name&dir=asc"
+        Then I should see status code 200
+        And the page should contain raw markup '<search>'
+        And the page should contain raw markup 'scope="col"'
+        And the page should contain raw markup 'aria-sort="ascending"'
+
+    Scenario: Dividend graph pins Chart.js with SRI and avoids innerHTML template sinks
+        When I visit "/reports/dividends-chart"
+        Then I should see status code 200
+        And the page should contain raw markup 'chart.js@4.6.2/dist/chart.umd.min.js'
+        And the page should contain raw markup 'integrity="sha384-'
+        And the page should contain raw markup 'crossorigin="anonymous"'
+        And the page should contain raw markup 'referrerpolicy="no-referrer"'
+        And the page should contain raw markup 'role="img" aria-label="Dividend income bar chart'
+        And the page should not contain raw markup 'modalTableBody.innerHTML'
+
+    Scenario: Admin settings uses nav landmark and focusable scrollspy targets
+        When I visit "/settings/"
+        Then I should see status code 200
+        And the page should contain raw markup '<nav class="settings-nav"'
+        And the page should contain raw markup '<section id="sec-currency" tabindex="-1"'
+        And the page should contain raw markup '<fieldset class="layout-segmented">'
+
+    Scenario: 404 error page avoids javascript URL for navigation
+        When I visit "/does-not-exist"
+        Then I should see status code 404
+        And the page should not contain raw markup 'javascript:history.back()'
+        And the page should contain raw markup 'onclick="history.back()"'

@@ -13,17 +13,17 @@
 
 {% block content %}
 <div class="settings-layout">
-    <aside class="settings-nav" aria-label="Settings sections">
-        <a href="#sec-currency" class="settings-nav-item active">Currency</a>
+    <nav class="settings-nav" aria-label="Settings sections">
+        <a href="#sec-currency" class="settings-nav-item active" aria-current="true">Currency</a>
         <a href="#sec-formatting" class="settings-nav-item">Formatting</a>
         <a href="#sec-layout" class="settings-nav-item">Layout</a>
         <a href="#sec-timezone" class="settings-nav-item">Timezone &amp; Paging</a>
         <a href="#sec-database" class="settings-nav-item">Database</a>
-    </aside>
+    </nav>
 
     <div class="settings-content">
         <form id="settings-form" action="{{ url_for('admin.save_settings') }}" method="post" class="admin-form">
-            <section id="sec-currency" class="card admin-card settings-section">
+            <section id="sec-currency" tabindex="-1" class="card admin-card settings-section">
                 <div class="settings-section-head">
                     <h2>Currency &amp; Formatting</h2>
                     <p class="text-muted">Choose the currency symbol and ISO code used across your portfolio.</p>
@@ -44,6 +44,7 @@
                         <label for="currency_code">Code</label>
                         <input type="text" id="currency_code" name="currency_code"
                                value="{{ settings.currency.code }}" class="form-control" required maxlength="5"
+                               autocorrect="off" spellcheck="false"
                                data-error="currency_code-error">
                         <span id="currency_code-error" class="field-error">Enter a currency code (up to 5 characters).</span>
                     </div>
@@ -64,7 +65,7 @@
                 </div>
             </section>
 
-            <section id="sec-formatting" class="card admin-card settings-section">
+            <section id="sec-formatting" tabindex="-1" class="card admin-card settings-section">
                 <div class="settings-section-head">
                     <h2>Number Formatting</h2>
                     <p class="text-muted">Control separators and decimal precision for monetary values.</p>
@@ -103,12 +104,13 @@
                 </div>
             </section>
 
-            <section id="sec-layout" class="card admin-card settings-section">
+            <section id="sec-layout" tabindex="-1" class="card admin-card settings-section">
                 <div class="settings-section-head">
                     <h2>Layout &amp; Navigation</h2>
                     <p class="text-muted">Dock the vertical navigation rail on the left or right side of the workspace.</p>
                 </div>
-                <div class="layout-segmented" role="radiogroup" aria-label="Sidebar position">
+                <fieldset class="layout-segmented">
+                    <legend class="visually-hidden">Sidebar position</legend>
                     <label class="layout-option">
                         <input type="radio" name="sidebar_position" value="left" {% if settings.layout.sidebar_position == 'left' %}checked{% endif %}>
                         <span class="layout-option-card">
@@ -141,10 +143,10 @@
                             </span>
                         </span>
                     </label>
-                </div>
+                </fieldset>
             </section>
 
-            <section id="sec-timezone" class="card admin-card settings-section">
+            <section id="sec-timezone" tabindex="-1" class="card admin-card settings-section">
                 <div class="settings-section-head">
                     <h2>Timezone &amp; Pagination</h2>
                     <p class="text-muted">Set your local timezone offset and default table page size.</p>
@@ -154,13 +156,14 @@
                         <label for="timezone_offset">UTC Offset (hours)</label>
                         <input type="number" id="timezone_offset" name="timezone_offset"
                                value="{{ settings.timezone.offset_hours }}" class="form-control"
-                               min="-12" max="14" required data-error="timezone_offset-error">
+                               min="-12" max="14" inputmode="numeric" required data-error="timezone_offset-error">
                         <span id="timezone_offset-error" class="field-error">Enter a UTC offset between -12 and +14.</span>
                     </div>
                     <div class="form-group">
                         <label for="timezone_name">Timezone Name</label>
                         <input type="text" id="timezone_name" name="timezone_name"
                                value="{{ settings.timezone.name }}" class="form-control" required
+                               autocorrect="off" spellcheck="false"
                                placeholder="e.g., GMT+8, PST, EST" data-error="timezone_name-error">
                         <span id="timezone_name-error" class="field-error">Enter a timezone name.</span>
                     </div>
@@ -185,7 +188,7 @@
             </div>
         </form>
 
-        <section id="sec-database" class="card admin-card settings-section">
+        <section id="sec-database" tabindex="-1" class="card admin-card settings-section">
             <div class="settings-section-head">
                 <h2>Database Management</h2>
                 <p class="text-muted">Download SQLite backups or restore from an existing `.db` snapshot.</p>
@@ -195,7 +198,7 @@
                 {% if db_exists %}
                 <div class="db-status db-status-ok">
                     <span class="status-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     </span>
                     <div class="status-details">
                         <strong>Database Active</strong>
@@ -205,7 +208,7 @@
                 {% else %}
                 <div class="db-status db-status-warning">
                     <span class="status-icon">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                     </span>
                     <div class="status-details">
                         <strong>No Database Found</strong>
@@ -224,7 +227,7 @@
                         Download Database
                     </a>
                     {% else %}
-                    <button class="btn btn-secondary btn-sm" disabled>No Database to Download</button>
+                    <button type="button" class="btn btn-secondary btn-sm" disabled>No Database to Download</button>
                     {% endif %}
                 </div>
 
@@ -240,7 +243,7 @@
                             <input type="file" id="db_file" name="db_file" accept=".db" required>
                             <label for="db_file" class="file-label">
                                 <span class="file-icon">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                                    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
                                 </span>
                                 <span class="file-text">Choose .db file</span>
                             </label>
@@ -324,12 +327,59 @@
         });
     });
 
-    // Highlight active section in settings sub-nav
-    document.querySelectorAll('.settings-nav-item').forEach(function (link) {
-        link.addEventListener('click', function () {
-            document.querySelectorAll('.settings-nav-item').forEach(function (el) { el.classList.remove('active'); });
-            link.classList.add('active');
+    // Highlight active section in settings sub-nav (CSS scroll-target-group + IntersectionObserver fallback)
+    (function () {
+        const navLinks = Array.from(document.querySelectorAll('.settings-nav-item'));
+        const sections = Array.from(document.querySelectorAll('.settings-content .settings-section'));
+        if (!navLinks.length || !sections.length) return;
+
+        const supportsScrollTargetGroup = Boolean(
+            window.CSS && CSS.supports && CSS.supports('scroll-target-group: auto')
+        );
+
+        function setAriaCurrent(activeLink) {
+            navLinks.forEach(function (link) {
+                const isActive = link === activeLink;
+                link.classList.remove('active');
+                if (!supportsScrollTargetGroup) {
+                    link.classList.toggle('target-current', isActive);
+                }
+                if (isActive) {
+                    link.setAttribute('aria-current', 'true');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
+            });
+        }
+
+        if (supportsScrollTargetGroup) {
+            const syncAriaCurrent = function () {
+                const currentLink = document.querySelector('.settings-nav a:target-current');
+                if (currentLink) {
+                    setAriaCurrent(currentLink);
+                }
+            };
+            syncAriaCurrent();
+            document.addEventListener('scrollend', syncAriaCurrent);
+        } else if ('IntersectionObserver' in window) {
+            if (navLinks[0]) setAriaCurrent(navLinks[0]);
+            const observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (!entry.isIntersecting) return;
+                    const id = entry.target.getAttribute('id');
+                    const match = navLinks.find(function (l) { return l.getAttribute('href') === '#' + id; });
+                    if (match) setAriaCurrent(match);
+                });
+            }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
+
+            sections.forEach(function (section) { observer.observe(section); });
+        }
+
+        navLinks.forEach(function (link) {
+            link.addEventListener('click', function () {
+                setAriaCurrent(link);
+            });
         });
-    });
+    })();
 </script>
 {% endblock scripts %}

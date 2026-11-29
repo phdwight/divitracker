@@ -61,15 +61,16 @@
         <p class="yield-note">The investment amount used for yield calculation is the average of all investment amounts recorded at the time of each dividend in {{ selected_year }}. This provides a more accurate yield calculation when investment balances change during the year.</p>
 
         {% if investment_details %}
-        <div class="table-container" tabindex="0" role="region" aria-label="Investment yield breakdown">
+        <div class="table-container" tabindex="0" role="region" aria-labelledby="yield-breakdown-caption">
             <table class="yield-table">
+                <caption id="yield-breakdown-caption" class="visually-hidden">Investment yield breakdown for {{ selected_year }}</caption>
                 <thead>
                     <tr>
-                        <th>Investment</th>
-                        <th>Ticker</th>
-                        <th class="text-right">Investment Amount</th>
-                        <th class="text-right">Dividends Received</th>
-                        <th class="text-right">Yield</th>
+                        <th scope="col">Investment</th>
+                        <th scope="col">Ticker</th>
+                        <th scope="col" class="text-right">Investment Amount</th>
+                        <th scope="col" class="text-right">Dividends Received</th>
+                        <th scope="col" class="text-right">Yield</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -89,7 +90,7 @@
                 </tbody>
                 <tfoot>
                     <tr class="totals-row">
-                        <td colspan="2"><strong>Total</strong></td>
+                        <th scope="row" colspan="2"><strong>Total</strong></th>
                         <td class="text-right"><strong>{{ format_currency(total_investment_for_yield) }}</strong></td>
                         <td class="text-right"><strong>{{ format_currency(total_dividends) }}</strong></td>
                         <td class="text-right">
@@ -104,7 +105,7 @@
         {% else %}
         <div class="empty-state">
             <div class="empty-icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                <svg aria-hidden="true" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
             </div>
             <h3>No dividend data for {{ selected_year }}</h3>
             <p>Add dividends to see the yield calculation breakdown.</p>

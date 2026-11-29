@@ -460,3 +460,10 @@ def check_raw_markup_present(response, snippet):
 def check_raw_markup_absent(response, snippet):
     """Check that a literal HTML markup snippet is absent from the response."""
     assert snippet.encode() not in response.data
+
+
+@then(parsers.parse('the response header "{header}" should contain "{value}"'))
+def check_response_header_contains(response, header, value):
+    """Check that a response header exists and contains the expected value."""
+    actual = response.headers.get(header, "")
+    assert value in actual, f"Expected header {header!r} to contain {value!r}, got {actual!r}"
