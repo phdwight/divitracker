@@ -367,6 +367,8 @@ Feature: Web Routes
         And the page should contain raw markup 'name="referrer" content="strict-origin-when-cross-origin"'
         And the page should contain raw markup 'name="text-scale" content="scale"'
         And the page should contain raw markup '<link rel="expect" href="#main-content" blocking="render">'
+        And the page should contain raw markup 'fonts/Freexima.woff'
+        And the page should not contain raw markup 'fonts.googleapis.com'
         And the page should contain raw markup 'href="#main-content"'
         And the page should contain raw markup '<main id="main-content" tabindex="-1"'
         And the page should contain raw markup 'aria-label="Primary"'

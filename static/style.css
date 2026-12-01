@@ -7,6 +7,70 @@
    - #F8EADC (15.2%): Soft cream high-contrast headings & frosted glass layers
    ============================================================ */
 
+@font-face {
+    font-family: 'Freexima';
+    src: url('./fonts/Freexima-Thin.woff') format('woff');
+    font-weight: 200;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Freexima';
+    src: url('./fonts/Freexima-ThinItalic.woff') format('woff');
+    font-weight: 200;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Freexima';
+    src: url('./fonts/Freexima-Light.woff') format('woff');
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Freexima';
+    src: url('./fonts/Freexima-LightItalic.woff') format('woff');
+    font-weight: 300;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Freexima';
+    src: url('./fonts/Freexima.woff') format('woff');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Freexima';
+    src: url('./fonts/Freexima-Italic.woff') format('woff');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Freexima';
+    src: url('./fonts/Freexima-Bold.woff') format('woff');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Freexima';
+    src: url('./fonts/Freexima-BoldItalic.woff') format('woff');
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+}
+
 :root {
     color-scheme: dark;
     interpolate-size: allow-keywords;
@@ -142,7 +206,7 @@ html {
 }
 
 body {
-    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: 'Freexima', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-size-adjust: from-font;
     overflow-wrap: break-word;
     background:

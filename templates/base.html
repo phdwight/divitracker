@@ -10,10 +10,9 @@
     <meta name="theme-color" content="#09251C">
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
     <title>{% block title %}DiviTracker{% endblock title %}</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet" referrerpolicy="no-referrer">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=forest11">
+    <link rel="preload" href="{{ url_for('static', filename='fonts/Freexima.woff') }}" as="font" type="font/woff" crossorigin>
+    <link rel="preload" href="{{ url_for('static', filename='fonts/Freexima-Bold.woff') }}" as="font" type="font/woff" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=forest12">
     <link rel="expect" href="#main-content" blocking="render">
     <script type="speculationrules">
     {
