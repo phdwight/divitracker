@@ -8,11 +8,19 @@
     <meta name="description" content="DiviTracker - Track and manage your dividend income from investments">
     <meta name="keywords" content="dividends, investments, portfolio, tracker, income">
     <meta name="theme-color" content="#09251C">
+    <meta name="application-name" content="DiviTracker">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="DiviTracker">
+    <link rel="manifest" href="{{ url_for('main.manifest') }}">
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
     <title>{% block title %}DiviTracker{% endblock title %}</title>
     <link rel="preload" href="{{ url_for('static', filename='fonts/Freexima.woff') }}" as="font" type="font/woff" crossorigin>
     <link rel="preload" href="{{ url_for('static', filename='fonts/Freexima-Bold.woff') }}" as="font" type="font/woff" crossorigin>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=forest12">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=static_asset_version) }}">
     <link rel="expect" href="#main-content" blocking="render">
     <script type="speculationrules">
     {
@@ -23,6 +31,9 @@
             "and": [
               { "href_matches": "/*" },
               { "not": { "href_matches": "/settings/database/download" } },
+              { "not": { "href_matches": "/offline" } },
+              { "not": { "href_matches": "/sw.js" } },
+              { "not": { "href_matches": "/manifest.webmanifest" } },
               { "not": { "href_matches": "/*/delete" } },
               { "not": { "selector_matches": "[download]" } },
               { "not": { "selector_matches": "[data-no-skeleton]" } }
@@ -112,6 +123,11 @@
                         <div class="page-actions-live">
                             {% block page_actions %}{% endblock page_actions %}
 
+                            <button type="button" id="pwa-install-btn" class="btn btn-secondary btn-sm pwa-install-btn no-print" hidden>
+                                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <span>Install app</span>
+                            </button>
+
                             {# Consolidated visibility controls: privacy + page-specific hide filters #}
                             <div class="popover-host view-menu no-print" id="view-menu">
                                 <button type="button" class="view-menu-btn" id="view-menu-trigger" commandfor="view-menu-popover" command="toggle-popover" aria-expanded="false" aria-label="View and hide options">
@@ -142,6 +158,10 @@
 
             <main id="main-content" tabindex="-1" class="container">
                 <div class="page-content-live" id="page-content-live">
+                    <div id="pwa-offline-banner" class="pwa-offline-banner no-print" role="status" aria-live="polite" hidden>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                        <span id="pwa-offline-message">You are offline. Showing cached data where available.</span>
+                    </div>
                     {% with messages = get_flashed_messages(with_categories=true) %}
                         {% if messages %}
                             <div class="alerts-region" role="region" aria-label="Notifications">
@@ -566,13 +586,21 @@
             </div>
             <div class="modal-body">
                 <p id="confirmDialogMessage" class="confirm-dialog-message"></p>
-                <form method="dialog" class="confirm-dialog-actions">
+                <form method="dialog" class="confirm-dialog-actions" data-no-skeleton>
                     <button type="submit" value="cancel" class="btn btn-secondary btn-sm" autofocus>Cancel</button>
                     <button type="submit" value="confirm" id="confirmDialogSubmit" class="btn btn-danger btn-sm">Confirm</button>
                 </form>
             </div>
         </div>
     </dialog>
+
+    <div id="pwa-update-toast" class="pwa-update-toast no-print" role="status" aria-live="polite" hidden>
+        <span>A new version of DiviTracker is ready.</span>
+        <div class="pwa-update-actions">
+            <button type="button" id="pwa-update-dismiss" class="btn btn-secondary btn-sm">Later</button>
+            <button type="button" id="pwa-update-reload" class="btn btn-primary btn-sm">Reload</button>
+        </div>
+    </div>
 
     <script type="module">
         if (!('commandForElement' in HTMLButtonElement.prototype)) {
@@ -840,6 +868,11 @@
                 const message = form.getAttribute('data-confirm');
                 if (!message) return;
 
+                const method = (
+                    (e.submitter && e.submitter.getAttribute && e.submitter.getAttribute('formmethod')) ||
+                    form.getAttribute('method') ||
+                    'get'
+                ).toLowerCase();
                 e.preventDefault();
                 window.confirmAction({
                     title: form.getAttribute('data-confirm-title') || 'Confirm action',
@@ -848,6 +881,12 @@
                     confirmVariant: form.getAttribute('data-confirm-variant') || 'danger'
                 }).then(function (confirmed) {
                     if (!confirmed) return;
+                    if (navigator.onLine === false && method === 'post') {
+                        if (window.showOfflineNotice) {
+                            window.showOfflineNotice('You are offline. Reconnect to save changes.');
+                        }
+                        return;
+                    }
                     if (!form.hasAttribute('data-no-skeleton') && window.showPageSkeletonForForm) {
                         window.showPageSkeletonForForm(form);
                     }
@@ -1082,6 +1121,12 @@
             }
 
             window.toggleSidebarPosition = function () {
+                if (navigator.onLine === false) {
+                    if (window.showOfflineNotice) {
+                        window.showOfflineNotice('You are offline. Reconnect to change layout settings.');
+                    }
+                    return;
+                }
                 const current = document.body.getAttribute('data-sidebar-position') === 'right' ? 'right' : 'left';
                 const next = current === 'right' ? 'left' : 'right';
                 applySidebarPosition(next);
@@ -1090,7 +1135,19 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ sidebar_position: next })
-                }).catch(function () {});
+                }).then(function (res) {
+                    if (!res.ok) {
+                        throw new Error('HTTP ' + res.status);
+                    }
+                    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+                        navigator.serviceWorker.controller.postMessage({ type: 'PRUNE_STALE_PAGES' });
+                    }
+                }).catch(function () {
+                    applySidebarPosition(current);
+                    if (window.showOfflineNotice) {
+                        window.showOfflineNotice('Could not save sidebar layout. Please check your connection.');
+                    }
+                });
             };
 
             if (posBtn) {
@@ -1485,6 +1542,14 @@
                 if (!form || form.tagName !== 'FORM' || e.defaultPrevented || form.hasAttribute('data-no-skeleton')) {
                     return;
                 }
+                const method = (
+                    (e.submitter && e.submitter.getAttribute && e.submitter.getAttribute('formmethod')) ||
+                    form.getAttribute('method') ||
+                    'get'
+                ).toLowerCase();
+                if (method === 'dialog') {
+                    return;
+                }
                 if (typeof form.checkValidity === 'function' && !form.checkValidity()) {
                     return;
                 }
@@ -1501,6 +1566,7 @@
             });
         })();
     </script>
+    <script src="{{ url_for('static', filename='pwa.js', v=static_asset_version) }}" defer></script>
     {% block scripts %}{% endblock scripts %}
 </body>
 </html>

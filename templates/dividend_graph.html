@@ -310,6 +310,20 @@
                     }
                 }
             });
+        } else if (canvasEl && canvasEl.parentElement) {
+            canvasEl.hidden = true;
+            const fallback = document.createElement('div');
+            fallback.className = 'chart-offline-fallback';
+            fallback.setAttribute('role', 'status');
+
+            const title = document.createElement('strong');
+            title.textContent = 'Chart unavailable offline';
+
+            const desc = document.createElement('p');
+            desc.textContent = 'Interactive chart rendering requires a network connection. All period values remain available in the Data Table below.';
+
+            fallback.append(title, desc);
+            canvasEl.parentElement.appendChild(fallback);
         }
 
         // Toggle cumulative line visibility

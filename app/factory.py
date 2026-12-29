@@ -4,12 +4,13 @@ import logging
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import Flask, Response, render_template
+from flask import Flask, Response, g, has_request_context, render_template, session
 from sqlalchemy import inspect, text
 from werkzeug.exceptions import HTTPException
 
 from app.config import Config, DevelopmentConfig, ProductionConfig, TestingConfig
 from app.extensions import db, migrate
+from app.pwa import compute_pwa_cache_version, compute_static_asset_version
 from app.routes.admin import admin_bp
 from app.routes.dividends import dividends_bp
 from app.routes.investments import investments_bp
@@ -56,8 +57,14 @@ def create_app(config_name: str = "development") -> Flask:
     app.register_blueprint(dividends_bp)
     app.register_blueprint(admin_bp)
 
-    # Get version once during initialization
+    # Get version and deterministic PWA asset/cache versions once during initialization
     app_version = get_version()
+    static_path = Path(app.static_folder or str(Path(__file__).parent.parent / "static"))
+    template_path = Path(app.template_folder or str(Path(__file__).parent.parent / "templates"))
+    static_asset_version = compute_static_asset_version(static_path)
+    pwa_cache_version = compute_pwa_cache_version(static_path, template_path, app_version)
+    app.config["PWA_ASSET_VERSION"] = static_asset_version
+    app.config["PWA_CACHE_VERSION"] = pwa_cache_version
 
     # Register template context processors for currency formatting
     @app.context_processor
@@ -83,6 +90,7 @@ def create_app(config_name: str = "development") -> Flask:
             "timezone_name": settings.timezone.name,
             "sidebar_position": settings.layout.sidebar_position,
             "app_version": app_version,
+            "static_asset_version": static_asset_version,
         }
 
     # Register error handlers
@@ -194,7 +202,11 @@ def _configure_logging(app: Flask) -> None:
 
 
 def _register_security_headers(app: Flask) -> None:
-    """Register low-risk default HTTP security headers on every response."""
+    """Register low-risk default HTTP security headers and flash cache guards."""
+
+    @app.before_request
+    def _track_flashed_messages() -> None:
+        g.had_flashed_messages = bool(session.get("_flashes"))
 
     @app.after_request
     def _set_security_headers(response: Response) -> Response:
@@ -211,4 +223,12 @@ def _register_security_headers(app: Flask) -> None:
             "Permissions-Policy",
             "camera=(), geolocation=(), microphone=(), accelerometer=()",
         )
+        if (
+            has_request_context()
+            and getattr(g, "had_flashed_messages", False)
+            and not session.get("_flashes")
+            and response.status_code == 200
+            and "text/html" in (response.content_type or "")
+        ):
+            response.headers["Cache-Control"] = "private, no-store"
         return response

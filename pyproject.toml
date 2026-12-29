@@ -34,4 +34,5 @@ markers = [
     "models: marks tests related to data models",
     "validation: marks tests related to validation",
     "utilities: marks tests related to utility functions",
+    "pwa: marks tests for Progressive Web App functionality",
 ]
