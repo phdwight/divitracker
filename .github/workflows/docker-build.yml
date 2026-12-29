@@ -19,6 +19,9 @@ env:
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
+    concurrency:
+      group: docker-build-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.ref_type, github.ref_name) }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     permissions:
       contents: read
       packages: write
@@ -31,10 +34,20 @@ jobs:
 
       - name: Generate VERSION file
         run: |
-          if git describe --tags --abbrev=0 2>/dev/null; then
-            git describe --tags --abbrev=0 > VERSION
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [ -n "${GITHUB_REF_NAME}" ]; then
+            printf '%s\n' "${GITHUB_REF_NAME}" > VERSION
           else
-            echo "dev" > VERSION
+            committed_version=""
+            if [ -f VERSION ]; then
+              committed_version="$(head -n 1 VERSION | tr -d '[:space:]')"
+            fi
+            if [ -n "${committed_version}" ]; then
+              printf '%s\n' "${committed_version}" > VERSION
+            elif tag=$(git describe --tags --abbrev=0 2>/dev/null) && [ -n "${tag}" ]; then
+              printf '%s\n' "${tag}" > VERSION
+            else
+              echo "dev" > VERSION
+            fi
           fi
           cat VERSION
 
