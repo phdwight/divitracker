@@ -1,13 +1,25 @@
 """Main routes blueprint for dashboard and home page."""
 
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
-from flask import Blueprint, current_app, render_template, request, send_from_directory, url_for
+from flask import (
+    Blueprint,
+    Response,
+    abort,
+    current_app,
+    render_template,
+    request,
+    send_from_directory,
+    url_for,
+)
 
 from app.models import Investment
+from app.pwa import build_web_manifest, get_precache_urls, render_service_worker
 from app.services.investment_service import InvestmentService
 from app.services.portfolio_service import PortfolioService
 from app.settings import get_user_settings
@@ -97,6 +109,44 @@ def favicon():
     return send_from_directory(
         current_app.static_folder or "static", "favicon.svg", mimetype="image/svg+xml"
     )
+
+
+@main_bp.route("/manifest.webmanifest")
+def manifest() -> Response:
+    """Serve the W3C Web App Manifest with appropriate MIME type and caching."""
+    payload = json.dumps(build_web_manifest(), indent=2)
+    response = Response(payload, content_type="application/manifest+json; charset=utf-8")
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
+@main_bp.route("/sw.js")
+def service_worker() -> Response:
+    """Serve the rendered service worker script from the application root scope."""
+    static_folder = Path(current_app.static_folder or "static")
+    cache_version = str(current_app.config.get("PWA_CACHE_VERSION", "dev"))
+    asset_version = str(current_app.config.get("PWA_ASSET_VERSION", "dev"))
+    script = render_service_worker(
+        static_folder=static_folder,
+        cache_version=cache_version,
+        precache_urls=get_precache_urls(asset_version),
+    )
+    response = Response(script, content_type="application/javascript; charset=utf-8")
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Service-Worker-Allowed"] = "/"
+    return response
+
+
+@main_bp.route("/static/sw.js")
+def block_static_sw() -> Response:
+    """Prevent exposing the unrendered service worker template via Flask static routing."""
+    abort(404)
+
+
+@main_bp.route("/offline")
+def offline() -> str:
+    """Render the offline fallback page."""
+    return render_template("offline.html")
 
 
 @main_bp.route("/")

@@ -16,6 +16,7 @@ A Flask application for tracking dividend income from your investments. Calculat
 - **Forest & Amber Dark Theme with Frosted Glass Layering**: High-contrast dark theme crafted from a 4-color palette — Deep Forest Green (`#09251C` canvas), Burnt Amber (`#A55704` brand & interactive accents), Warm Sand (`#F3D2AF` secondary highlights, borders & chart cumulative line), and Soft Cream (`#F8EADC` WCAG AAA primary typography) — paired with multi-tier frosted glass (`backdrop-filter: blur(...)`) cards, sub-cards, controls, and popovers for visual depth
 - **Optimistic UI with Instant Page Skeletons**: Immediate visual response on navigation link clicks, filter/sort/year/pagination changes, and form submissions — optimistically updating the active sidebar item and destination heading while rendering a frosted-glass shimmer skeleton matching the target page (`dashboard`, `dividend-graph`, `yield-breakdown`, `view-investment`, `add-investment`, `edit-investment`, `dividend-form`, `settings`)
 - **Modern Web Platform UI Primitives**: Built following `GoogleChrome/modern-web-guidance` — native `popover="auto"` menus with Invoker Commands (`commandfor`/`command`) and CSS Anchor Positioning (`position-area`, `position-try-fallbacks`), native `<dialog>` modals (`closedby`, `::backdrop`, top-layer `@starting-style` + `transition-behavior: allow-discrete`, `overscroll-behavior: contain`), cross-document `@view-transition`, Speculation Rules (`prefetch`), accessible `:user-invalid` validation with live-region announcements, smooth `interpolate-size` `<details>` disclosures, `field-sizing: content` textareas, and `text-wrap: balance`/`pretty` typography; hardened with default HTTP security headers and session cookies, pinned Chart.js 4.6.2 with SHA-384 SRI and `defer`, DOM-safe rendering without `innerHTML`, a skip link plus `aria-current`/`aria-sort`/`scope` semantics, `<search>`/`<fieldset>`/`<legend>` controls, CSS `scroll-target-group` scrollspy, `@property` table scroll fades, `<meta name="text-scale">`, and `prefers-contrast: more` / `forced-colors: active` support
+- **Progressive Web App (PWA)**: Installable on desktop and mobile with a W3C Web App Manifest (`/manifest.webmanifest`), separate `any` and opaque `maskable` icons (`192×192`, `512×512`) plus opaque `apple-touch-icon.png` (`180×180`), 4 distinct shortcut icons, wide and narrow install UI screenshots, a root-scoped service worker (`/sw.js`, with unrendered `/static/sw.js` blocked) using deterministic SHA-256 cache versioning across Gunicorn workers, network-first caching for read-only views (excluding flash-bearing `no-store` responses) with LRU protection for `/` and immediate stale-page pruning on mutations, cache-first fonts/icons/screenshots, bounded stale-while-revalidate shell assets, an accessible offline fallback page (`/offline`), connectivity banner, offline POST/confirm/layout guards, offline chart fallback notice, user-triggered update toast, cross-browser `beforeinstallprompt` install button, and standalone/`minimal-ui` safe-area polish
 - **Pagination**: Configurable items per page (5–100) for dashboard holdings and investment dividend history views
 - **Historical Tracking**: Track investment amount at time of dividend for accurate multi-period yield calculations
 - **Timezone Support**: Configurable timezone for accurate local time display (default: GMT+8)
@@ -34,11 +35,12 @@ divitracker/
 │   ├── extensions.py        # Flask extensions (SQLAlchemy, Migrate)
 │   ├── exceptions.py        # Custom domain exceptions
 │   ├── models.py            # SQLAlchemy models (Investment, Dividend)
+│   ├── pwa.py               # Web App Manifest, deterministic cache versioning & SW renderer
 │   ├── settings.py          # User settings manager (currency, formatting, timezone, pagination, layout)
 │   ├── utils.py             # Utility & pagination helpers
 │   ├── routes/              # Blueprint routes
 │   │   ├── __init__.py      # Package marker
-│   │   ├── main.py          # Dashboard, search/sort, yield breakdown & dividend chart routes
+│   │   ├── main.py          # Dashboard, reports, manifest, service worker & offline routes
 │   │   ├── investments.py   # Investment CRUD & JSON autocomplete routes
 │   │   ├── dividends.py     # Dividend CRUD routes
 │   │   └── admin.py         # Settings, sidebar position API & DB backup/restore routes
@@ -48,7 +50,7 @@ divitracker/
 │       ├── dividend_service.py
 │       └── portfolio_service.py
 ├── templates/               # Jinja2 templates
-│   ├── base.html            # App shell (configurable left/right sidebar, unified topbar, View popover)
+│   ├── base.html            # App shell (configurable left/right sidebar, PWA shell & update toast)
 │   ├── index.html           # Portfolio dashboard (KPI cards, searchable/sortable holdings table)
 │   ├── add_investment.html  # Split-pane investment form with live preview card
 │   ├── edit_investment.html # Edit investment form
@@ -57,12 +59,17 @@ divitracker/
 │   ├── edit_dividend.html   # Edit dividend form
 │   ├── dividend_graph.html  # Chart.js bar + cumulative line chart & collapsible breakdown table
 │   ├── yield_breakdown.html # Printable step-by-step yield calculation breakdown
+│   ├── offline.html         # Accessible offline fallback page
 │   └── errors.html          # Custom 400/403/404/500 error page
-├── static/                  # Static assets (style.css, favicon.svg)
+├── static/                  # Static assets (style.css, pwa.js, sw.js, favicon.svg, fonts/)
+│   ├── icons/               # PWA PNG icons (any, opaque maskable, apple-touch-icon, 4 shortcut icons)
+│   └── pwa/                 # Install UI screenshots (wide 1280×720, narrow 390×780)
 ├── config/                  # User configuration (user_settings.json)
-├── tests/                   # BDD test suite (pytest-bdd, 220 scenarios)
+├── tests/                   # BDD test suite (pytest-bdd, 231 scenarios) & Node JS tests
 │   ├── conftest.py          # Shared test fixtures
-│   ├── features/            # Gherkin feature files (12 feature suites)
+│   ├── js/                  # Node built-in unit tests for service worker & pwa.js
+│   │   └── pwa.test.mjs
+│   ├── features/            # Gherkin feature files (13 feature suites)
 │   │   ├── admin_settings.feature
 │   │   ├── annual_dividends.feature
 │   │   ├── dividend_recording.feature
@@ -72,6 +79,7 @@ divitracker/
 │   │   ├── model_details.feature
 │   │   ├── period_validation.feature
 │   │   ├── portfolio_summary.feature
+│   │   ├── pwa.feature
 │   │   ├── user_settings.feature
 │   │   ├── utility_functions.feature
 │   │   └── web_routes.feature
@@ -288,12 +296,16 @@ Tests are organized by actor and domain using tags:
 | `@validation` | Input validation |
 | `@utilities` | Utility and pagination helper functions |
 | `@edge_cases` | Edge case and boundary condition coverage |
+| `@pwa` | Progressive Web App manifest, service worker, offline fallback, and asset versioning |
 
 ### Running Tests
 
 ```bash
-# Run all tests (220 scenarios; automatically enforces >= 80% coverage via pyproject.toml)
+# Run all Python BDD tests (231 scenarios; automatically enforces >= 80% coverage via pyproject.toml)
 pytest
+
+# Run Node built-in unit tests for service worker and client PWA controller
+node --test tests/js/pwa.test.mjs
 
 # Run with HTML coverage report
 pytest --cov=app --cov-report=html
@@ -306,6 +318,7 @@ pytest -m "not system"   # Exclude system tests
 # Run tests by domain
 pytest -m dividends      # Dividend-related tests
 pytest -m investments    # Investment-related tests
+pytest -m pwa            # Progressive Web App tests
 
 # Run specific feature file
 pytest tests/step_defs/test_dividend_steps.py
@@ -316,24 +329,25 @@ pytest -v
 
 ### Test Coverage
 
-Current coverage: **95.09%** (220 BDD scenarios; minimum required threshold of **80%** enforced via `pyproject.toml`):
+Current coverage: **95.54%** (231 BDD scenarios; minimum required threshold of **80%** enforced via `pyproject.toml`):
 
 | Module | Coverage |
 |--------|----------|
+| `app/pwa.py` | 100% |
 | `app/routes/dividends.py` | 100% |
 | `app/services/portfolio_service.py` | 100% |
 | `app/exceptions.py` | 100% |
 | `app/extensions.py` | 100% |
 | `app/services/investment_service.py` | 99% |
-| `app/factory.py` | 97% |
+| `app/factory.py` | 98% |
 | `app/models.py` | 97% |
 | `app/routes/admin.py` | 97% |
 | `app/settings.py` | 96% |
 | `app/routes/investments.py` | 95% |
+| `app/config.py` | 92% |
+| `app/routes/main.py` | 92% |
 | `app/services/dividend_service.py` | 92% |
-| `app/config.py` | 91% |
-| `app/routes/main.py` | 90% |
-| `app/utils.py` | 82% |
+| `app/utils.py` | 84% |
 
 ### Running Tests with Docker
 
@@ -486,6 +500,9 @@ The application supports multiple environments:
 | GET | `/` | Dashboard (paginated; supports `year`, `q`, `sort`, `dir`, `hide_zero`, `hide_zero_investments`, `page`, `per_page`) |
 | GET | `/year/<year>` | Dashboard filtered by specific year (supports `q`, `sort`, `dir`, `hide_zero`, `hide_zero_investments`, `page`, `per_page`) |
 | GET | `/favicon.ico` | Serves the SVG market-arrow favicon |
+| GET | `/manifest.webmanifest` | Serves the W3C Web App Manifest (`application/manifest+json`) |
+| GET | `/sw.js` | Serves the root-scoped service worker with deterministic cache versioning (`/static/sw.js` returns `404`) |
+| GET | `/offline` | Renders the offline fallback page |
 | GET | `/reports/yield-breakdown` | Printable yield calculation breakdown (supports `year`) |
 | GET | `/reports/dividends-chart` | Dividend visualization with charts (supports `year`, `investment_id`) |
 | GET | `/investments/new` | Add investment form with live preview |
@@ -512,8 +529,8 @@ The application supports multiple environments:
 - **Framework**: Flask 3.1.3
 - **Database**: SQLite with Flask-SQLAlchemy 3.1.1 ORM
 - **Migrations**: Flask-Migrate 4.1.0
-- **Testing**: pytest 9.1.1, pytest-bdd 9.0.0, pytest-cov 7.1.0 (95.09% coverage, 220 BDD scenarios)
-- **Frontend & Styling**: Jinja2 templates, Chart.js 4.6.2, custom CSS (`static/style.css`) with Forest & Amber dark theme (`#09251C`, `#A55704`, `#F3D2AF`, `#F8EADC`), and SVG favicon (`static/favicon.svg`)
+- **Testing**: pytest 9.1.1, pytest-bdd 9.0.0, pytest-cov 7.1.0 (95.54% coverage, 231 BDD scenarios), Node built-in `node:test` (11 JS PWA tests)
+- **Frontend & Styling**: Jinja2 templates, Chart.js 4.6.2, custom CSS (`static/style.css`) with Forest & Amber dark theme (`#09251C`, `#A55704`, `#F3D2AF`, `#F8EADC`), SVG favicon (`static/favicon.svg`), Web App Manifest (`/manifest.webmanifest`), and vanilla Service Worker (`static/sw.js`, `static/pwa.js`)
 - **Containerization**: Docker with multi-stage `python:3.14.9-slim` builds
 - **CI/CD**: GitHub Actions (automated lint, test, CodeQL, and multi-arch builds to GHCR)
 - **Production Server**: Gunicorn 26.2.0 WSGI
